@@ -63,3 +63,7 @@ nav button.cur{background:var(--gold);color:#2a1a02;border-color:var(--gold);fon
 .sung li b{color:var(--ink);font-weight:500}
 .sung li i{margin-left:auto;font-style:normal;white-space:nowrap;padding-left:10px}
 .chips span{display:inline-block;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:4px 4px 0 0}
+.linkcard{margin:8px 0 4px;padding:22px;border:1px dashed var(--line);border-radius:18px;background:var(--bg2);text-align:center}
+.linkcard p{margin:0 0 14px;color:var(--mute);font-size:16px}
+.linkcard a.big{display:inline-flex;border-radius:999px;padding:0 26px;font-size:18px;min-height:56px;white-space:nowrap;align-items:center;justify-content:center;text-decoration:none;color:#fff}
+.linkcard .hint{margin:16px 0 0;font-size:14px}

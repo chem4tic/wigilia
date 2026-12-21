@@ -195,5 +195,8 @@ function sungHtml(list){
   if(!list||!list.length)return '';
   return 'Już zaśpiewane:<ol>'+list.map(x=>`<li><b>${esc(x.title)}</b>${x.by?`<i>${esc(x.by)}</i>`:''}</li>`).join('')+'</ol>';
 }
-return { $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, sungHtml, BROKER };
+function linkCard(url, host){
+  return `<div class="linkcard"><p>Tekstu tej kolędy nie ma jeszcze w śpiewniku.</p>${url?`<a class="big" href="${esc(url)}" target="_blank" rel="noopener">Otwórz tekst i chwyty</a>`:''}${host?'<p class="hint">Żeby mieć go tutaj: Edytuj → wklej tekst z chwytami → Zapisz. Telefony dostaną go przy losowaniu.</p>':''}</div>`;
+}
+return { $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, sungHtml, linkCard, BROKER };
 })();

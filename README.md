@@ -1,6 +1,6 @@
 # Wigilijne śpiewanie 2026
 
-A Christmas party game. The host's iPad shows a wheel; anyone can spin it, from the iPad or from their own phone, and every screen then shows the same Polish carol, with guitar chords for the host. The songbook holds 19 traditional carols and can be edited, added to or trimmed in the app.
+A Christmas party game. The host's iPad shows a wheel; anyone can spin it, from the iPad or from their own phone, and every screen then shows the same Polish carol, with guitar chords for the host. The songbook holds 23 carols and can be edited, added to or trimmed in the app.
 
 - **Site:** https://wigilia.uljasz.eu/ (GitHub Pages, custom domain)
   - `master.html`: host page for the iPad (wheel, songbook, editor, session code and QR)
@@ -26,7 +26,7 @@ Song edits made on the iPad are kept in that browser's local storage. Use "Ekspo
 | `src/master.html`, `src/client.html` | Page sources |
 | `src/common.css`, `src/common.js` | Shared styles and code (wheel, lyrics, snow, sync), inlined by the build |
 | `lib/` | Vendored `mqtt.min.js` (5.10.1) and `qrcode.js` (qrcode-generator 1.4.4, MIT) |
-| `songs/NN-slug.cho` | One carol per file; `NN` sets its order (alphabetical) |
+| `songs/NN-slug.cho` | One carol per file; `NN` sets its order (alphabetical); `{url: …}` marks a placeholder linking to the text |
 | `tools/build.py` | Builds both pages from `src/` and `songs/` |
 | `tools/extract.py` | Pulls songs from an exported `.json` or a saved page back into `songs/` |
 
@@ -61,4 +61,4 @@ python3 tools/extract.py export.json && python3 tools/build.py   # bring app edi
 
 ## Song sources
 
-All 19 texts and chords come from [spiewnik.wywrota.pl/koledy](https://spiewnik.wywrota.pl/koledy) (the parts visible without an account). Only public-domain texts are included. Four carols from the host's list are left out because their words or music are still under copyright: *Teraz śpij*, *O gwiazdo betlejemska*, *Dziś w stajence* and *Mędrcy świata*. They can be added on the iPad with "+ Dodaj kolędę"; those additions stay on the device and are not committed here.
+19 of the 23 carols come with text and chords from [spiewnik.wywrota.pl/koledy](https://spiewnik.wywrota.pl/koledy) (the parts visible without an account); only public-domain texts are stored here. Four carols are still under copyright, so their files hold only the title, key and a `{url: …}` to their wywrota page: *Dziś w stajence*, *Mędrcy świata*, *O gwiazdo betlejemska* and *Teraz śpij, Dziecino mała*. They are on the wheel like any other carol; their song page shows an "Otwórz tekst i chwyty" button. To have the words in the app, paste them in on the iPad (Edytuj → Zapisz); the drawn song's text is then sent to the phones too. Those pasted texts stay on the iPad and are not committed.

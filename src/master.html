@@ -299,7 +299,7 @@ function openSong(slug){
   $('tVal').textContent=trans?(trans>0?'+':'')+trans:'Tonacja';
   $('sNote').hidden=!s.note;$('sNote').textContent=s.note||'';
   $('nota').textContent=intl?'Am → a':'a → Am';
-  W.renderLyrics($('lyrics'),s.text,{t:trans,size:fs,intl});
+  if(s.text.trim())W.renderLyrics($('lyrics'),s.text,{t:trans,size:fs,intl});else $('lyrics').innerHTML=W.linkCard(s.url,true);
   $('sSrc').innerHTML=s.src?`Źródło opracowania: <a href="https://spiewnik.wywrota.pl/koledy/${esc(s.slug)}">spiewnik.wywrota.pl</a>`:'';
   $('share').hidden=!client||liveSlug===slug;
 }
@@ -402,7 +402,7 @@ wheel.empty='Dodaj kolędy w śpiewniku';
 const poolSongs=()=>{const p=$('noRepeat').checked?SONGS.filter(s=>!isSung(s.slug)):SONGS.slice();return p.length?p:SONGS.slice()};
 const poolMsg=list=>list.map(s=>({n:SONGS.indexOf(s)+1,title:s.title}));
 const sungMsg=()=>sung.filter(x=>idx(x.slug)>=0).map(x=>({title:SONGS[idx(x.slug)].title,by:x.by||''}));
-const songMsg=s=>({n:SONGS.indexOf(s)+1,slug:s.slug,title:s.title,key:s.key,note:s.note||'',text:s.text});
+const songMsg=s=>({n:SONGS.indexOf(s)+1,slug:s.slug,title:s.title,key:s.key,note:s.note||'',text:s.text,url:s.url||''});
 function refreshWheel(){if(!wheel.spinning)wheel.setPool(poolMsg(poolSongs()))}
 function updateInfo(){
   const left=SONGS.filter(s=>!isSung(s.slug)).length;

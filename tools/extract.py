@@ -40,6 +40,8 @@ def main():
         lines.append(f"{{slug: {s['slug']}}}")
         if s.get('src'):
             lines.append('{source: wywrota}')
+        if s.get('url'):
+            lines.append(f"{{url: {s['url']}}}")
         if s.get('note'):
             lines.append(f"{{note: {s['note']}}}")
         path = os.path.join(ROOT, 'songs', f"{i:02d}-{s['slug']}.cho")

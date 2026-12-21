@@ -191,7 +191,8 @@ function showSong(s, by) {
   $('sMeta').textContent = `Nr ${s.n}` + (showChords && s.key ? ` · Tonacja: ${s.key}` : '') + (by ? ` · wylosował(a): ${by}` : '');
   $('sNote').hidden = !(showChords && s.note); $('sNote').textContent = s.note || '';
   $('chords').classList.toggle('on', showChords); $('chords').textContent = showChords ? 'Ukryj chwyty' : 'Pokaż chwyty';
-  W.renderLyrics($('lyrics'), s.text, { size: fs, chords: showChords });
+  if ((s.text || '').trim()) W.renderLyrics($('lyrics'), s.text, { size: fs, chords: showChords });
+  else $('lyrics').innerHTML = W.linkCard(s.url, false);
   if (!$('songView').classList.contains('on')) { view('songView'); scrollTo(0, 0); }
 }
 

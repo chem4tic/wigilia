@@ -73,6 +73,10 @@ nav button.cur{background:var(--gold);color:#2a1a02;border-color:var(--gold);fon
 .sung li b{color:var(--ink);font-weight:500}
 .sung li i{margin-left:auto;font-style:normal;white-space:nowrap;padding-left:10px}
 .chips span{display:inline-block;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:4px 4px 0 0}
+.linkcard{margin:8px 0 4px;padding:22px;border:1px dashed var(--line);border-radius:18px;background:var(--bg2);text-align:center}
+.linkcard p{margin:0 0 14px;color:var(--mute);font-size:16px}
+.linkcard a.big{display:inline-flex;border-radius:999px;padding:0 26px;font-size:18px;min-height:56px;white-space:nowrap;align-items:center;justify-content:center;text-decoration:none;color:#fff}
+.linkcard .hint{margin:16px 0 0;font-size:14px}
 
 body{padding-bottom:env(safe-area-inset-bottom)}
 header{padding-top:calc(12px + env(safe-area-inset-top))}
@@ -364,7 +368,10 @@ function sungHtml(list){
   if(!list||!list.length)return '';
   return 'Już zaśpiewane:<ol>'+list.map(x=>`<li><b>${esc(x.title)}</b>${x.by?`<i>${esc(x.by)}</i>`:''}</li>`).join('')+'</ol>';
 }
-return { $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, sungHtml, BROKER };
+function linkCard(url, host){
+  return `<div class="linkcard"><p>Tekstu tej kolędy nie ma jeszcze w śpiewniku.</p>${url?`<a class="big" href="${esc(url)}" target="_blank" rel="noopener">Otwórz tekst i chwyty</a>`:''}${host?'<p class="hint">Żeby mieć go tutaj: Edytuj → wklej tekst z chwytami → Zapisz. Telefony dostaną go przy losowaniu.</p>':''}</div>`;
+}
+return { $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, sungHtml, linkCard, BROKER };
 })();
 
 </script>
@@ -455,7 +462,8 @@ function showSong(s, by) {
   $('sMeta').textContent = `Nr ${s.n}` + (showChords && s.key ? ` · Tonacja: ${s.key}` : '') + (by ? ` · wylosował(a): ${by}` : '');
   $('sNote').hidden = !(showChords && s.note); $('sNote').textContent = s.note || '';
   $('chords').classList.toggle('on', showChords); $('chords').textContent = showChords ? 'Ukryj chwyty' : 'Pokaż chwyty';
-  W.renderLyrics($('lyrics'), s.text, { size: fs, chords: showChords });
+  if ((s.text || '').trim()) W.renderLyrics($('lyrics'), s.text, { size: fs, chords: showChords });
+  else $('lyrics').innerHTML = W.linkCard(s.url, false);
   if (!$('songView').classList.contains('on')) { view('songView'); scrollTo(0, 0); }
 }
 
