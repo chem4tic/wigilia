@@ -674,7 +674,12 @@ $('restore').onclick=()=>ask('Wrócić do oryginalnych 25 kolęd? Twoje zmiany w
 /* ---------- wheel ---------- */
 const wheel=W.makeWheel($('wheel'),$('pin'),$('wheelBox'));
 wheel.empty='Dodaj kolędy w śpiewniku';
-const poolSongs=()=>{const p=$('noRepeat').checked?SONGS.filter(s=>!isSung(s.slug)):SONGS.slice();return p.length?p:SONGS.slice()};
+/* wheel order: a random shuffle, made once per page load and on "Przywróć wszystkie"; the songbook stays alphabetical */
+let wheelOrder={};
+function shuffleWheel(){const sl=SONGS.map(x=>x.slug);for(let i=sl.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sl[i],sl[j]]=[sl[j],sl[i]]}wheelOrder={};sl.forEach((x,i)=>wheelOrder[x]=i)}
+shuffleWheel();
+const wheelPos=s=>s.slug in wheelOrder?wheelOrder[s.slug]:(wheelOrder[s.slug]=Math.random()*SONGS.length);
+const poolSongs=()=>{const p=$('noRepeat').checked?SONGS.filter(s=>!isSung(s.slug)):SONGS.slice();return (p.length?p:SONGS.slice()).sort((x,y)=>wheelPos(x)-wheelPos(y))};
 const poolMsg=list=>list.map(s=>({n:SONGS.indexOf(s)+1,title:s.title}));
 const sungMsg=()=>sung.filter(x=>idx(x.slug)>=0).map(x=>({title:SONGS[idx(x.slug)].title,by:x.by||''}));
 const songMsg=s=>({n:SONGS.indexOf(s)+1,slug:s.slug,title:s.title,key:s.key,note:s.note||'',text:s.text,url:s.url||'',t:keyOf(s)});
@@ -708,7 +713,7 @@ function done(s,by){
 $('spin').onclick=()=>spin();$('hub').onclick=()=>spin();$('wheel').onclick=()=>spin();
 $('noRepeat').onchange=()=>{store.set('noRepeat',$('noRepeat').checked);refreshWheel();updateInfo();publishState()};
 $('sound').onchange=()=>{store.set('sound',$('sound').checked);W.sound.on=$('sound').checked};
-$('reset').onclick=()=>{sung=[];store.set('sung',sung);renderList();refreshWheel();updateInfo();publishState()};
+$('reset').onclick=()=>{sung=[];store.set('sung',sung);renderList();shuffleWheel();refreshWheel();updateInfo();publishState()};
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('wheelView').classList.contains('on')&&!/BUTTON|INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();spin()}});
 
 /* ---------- live session ---------- */
