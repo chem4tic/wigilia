@@ -2,7 +2,7 @@
 
 A Christmas party game. The host's iPad shows a wheel; anyone can spin it, from the iPad or from their own phone, and every screen then shows the same Polish carol, with guitar chords for the host. The songbook holds 19 traditional carols and can be edited, added to or trimmed in the app.
 
-- **Site (once GitHub Pages is on):** https://chem4tic.github.io/wigilia/
+- **Site:** https://wigilia.uljasz.eu/ (GitHub Pages, custom domain)
   - `master.html`: host page for the iPad (wheel, songbook, editor, session code and QR)
   - `index.html`: guest page for phones (name + 3-digit session code, lyrics with an optional chords toggle)
 - **Design document:** https://claude.ai/artifact/3kW5Tts25Bx8rEs3QQxELL
