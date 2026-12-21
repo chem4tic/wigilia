@@ -18,6 +18,8 @@ input[type=text],input[type=tel],textarea{font:16px/1.5 Outfit,sans-serif;color:
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;position:sticky;top:0;z-index:10;background:rgba(5,28,20,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 header h1{font:700 clamp(18px,3vw,24px)/1.1 Merienda,Georgia,serif;color:var(--gold);margin-right:auto;display:flex;align-items:center;gap:10px}
 header h1 svg{width:26px;height:26px;flex:none}
+header h1 a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px;border-radius:10px}
+header h1 a:hover{opacity:.85}
 nav{display:flex;gap:8px}
 nav button.cur{background:var(--gold);color:#2a1a02;border-color:var(--gold);font-weight:700}
 

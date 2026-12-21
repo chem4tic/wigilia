@@ -17,7 +17,7 @@
 <canvas id="snow" aria-hidden="true"></canvas>
 
 <header>
-  <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 7.3l5-.7z" fill="#f4c55b"/><path d="M11 17h2v5h-2z" fill="#f4c55b"/></svg>Wigilijne śpiewanie 2026</h1>
+  <h1><a href="#" id="home" title="Wróć do koła"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 7.3l5-.7z" fill="#f4c55b"/><path d="M11 17h2v5h-2z" fill="#f4c55b"/></svg>Wigilijne śpiewanie 2026</a></h1>
   <nav>
     <button id="nWheel" data-go="">Koło</button>
     <button id="nList" data-go="lista">Śpiewnik</button>
@@ -308,6 +308,7 @@ function openSong(slug){
 }
 $('back').onclick=()=>go('lista');
 $('again').onclick=()=>go('');
+$('home').onclick=e=>{e.preventDefault();go('')};
 $('editSong').onclick=()=>go('edycja-'+cur);
 $('share').onclick=()=>{liveSlug=cur;publish('song',{song:songMsg(SONGS[idx(cur)]),by:''});openSong(cur)};
 const wrapT=t=>((t+17)%12+12)%12-5; /* keep within -5..+6 */

@@ -21,7 +21,7 @@ main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 <header>
-  <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 7.3l5-.7z" fill="#f4c55b"/><path d="M11 17h2v5h-2z" fill="#f4c55b"/></svg>Wigilijne śpiewanie</h1>
+  <h1><a href="#" id="home" title="Wróć do koła"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 7.3l5-.7z" fill="#f4c55b"/><path d="M11 17h2v5h-2z" fill="#f4c55b"/></svg>Wigilijne śpiewanie</a></h1>
   <div class="who" id="who" hidden><span class="dot" id="dot"></span><span id="whoTxt"></span><button id="leave">Zmień</button></div>
 </header>
 
@@ -112,6 +112,12 @@ let cid = store.get('cid', ''); if (!cid) { cid = W.rid(); store.set('cid', cid)
 let name = store.get('name', ''), sid = '', fs = store.get('fs', 22), showChords = store.get('chords', false);
 let client = null, net = 'off', state = null, song = null, anim = null, gotState = false, helloT = null, joinT = null;
 
+$('home').onclick = e => {
+  e.preventDefault();
+  if (!state || anim || !$('songView').classList.contains('on')) return;
+  showWheel();
+  if (state.phase === 'song') $('wMsg').textContent = 'Wszyscy jeszcze śpiewają – koło ruszy, gdy gospodarz zacznie następne losowanie.';
+};
 function view(v) { for (const s of ['joinView', 'wheelView', 'songView']) $(s).classList.toggle('on', s === v); }
 function status(msg) { $('status').textContent = msg || ''; $('status').classList.toggle('on', !!msg); }
 
@@ -162,13 +168,14 @@ function onMsg(t, m) {
 function apply() {
   if (!state || anim) return; // a running spin finishes first; it then calls apply()
   if (state.phase === 'song' && state.song) showSong(state.song, state.by);
-  else {
-    wheel.setPool(state.pool || []);
-    $('sungList').innerHTML = W.sungHtml(state.sung);
-    view('wheelView'); wheel.resize();
-    $('spin').disabled = state.phase === 'spin';
-    $('wMsg').textContent = state.phase === 'spin' ? 'Trwa losowanie…' : 'Zakręć albo poczekaj, aż ktoś zakręci.';
-  }
+  else showWheel();
+}
+function showWheel() {
+  wheel.setPool(state.pool || []);
+  $('sungList').innerHTML = W.sungHtml(state.sung);
+  view('wheelView'); wheel.resize();
+  $('spin').disabled = state.phase !== 'idle';
+  $('wMsg').textContent = state.phase === 'spin' ? 'Trwa losowanie…' : 'Zakręć albo poczekaj, aż ktoś zakręci.';
 }
 function startSpin(m) {
   if (anim) return;
