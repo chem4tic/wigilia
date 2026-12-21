@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wigilijne śpiewanie 2026 – dołącz</title>
+<meta name="theme-color" content="#06231a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merienda:wght@700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*@COMMON_CSS@*/
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{padding-top:calc(12px + env(safe-area-inset-top))}
+.who{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.who button{min-height:36px;font-size:14px;padding:0 12px}
+main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+.status{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:rgba(212,38,56,.2);border:1px solid rgba(212,38,56,.5);font-size:15px;display:none}
+.status.on{display:block}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header>
+  <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 7.3l5-.7z" fill="#f4c55b"/><path d="M11 17h2v5h-2z" fill="#f4c55b"/></svg>Wigilijne śpiewanie</h1>
+  <div class="who" id="who" hidden><span class="dot" id="dot"></span><span id="whoTxt"></span><button id="leave">Zmień</button></div>
+</header>
+
+<main>
+<div class="status" id="status" role="status"></div>
+
+<style>
+#joinView .card{padding:26px 22px;margin-top:6vh}
+#joinView h2{font:700 clamp(30px,8vw,42px)/1.1 Merienda,Georgia,serif;color:var(--gold);margin-bottom:8px}
+#joinView p{color:var(--mute);margin:0 0 20px}
+#joinView form{display:grid;gap:16px}
+#joinView label{display:grid;gap:6px;font-size:15px;color:var(--mute)}
+#joinView input{font-size:20px;padding:12px 14px}
+#sid{font-size:34px!important;letter-spacing:.3em;text-align:center;font-weight:700}
+#joinView .big{width:100%}
+.err{color:#ff9aa4;font-size:15px;min-height:1.2em;margin:0}
+</style>
+<section id="joinView" class="view">
+  <div class="card glass">
+    <h2>Dołącz do kolęd</h2>
+    <p>Wpisz swoje imię i numer sesji, który poda gospodarz. Gdy ktoś zakręci kołem, tekst kolędy pojawi się na Twoim telefonie.</p>
+    <form id="joinForm" novalidate>
+      <label>Twoje imię<input type="text" id="name" autocomplete="given-name" maxlength="30" placeholder="np. Babcia Zosia"></label>
+      <label>Numer sesji<input type="tel" id="sid" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="000"></label>
+      <p class="err" id="jErr"></p>
+      <button class="big" type="submit">Dołącz</button>
+    </form>
+  </div>
+</section>
+
+<style>
+#wheelView .wheelBox{width:min(100%,62vh)}
+#wheelView .under{text-align:center;margin-top:20px}
+#wheelView .big{width:min(100%,360px)}
+#wheelView .msg{color:var(--mute);margin:12px 0 0;min-height:1.5em}
+</style>
+<section id="wheelView" class="view">
+  <div class="wheelBox" id="wheelBox">
+    <canvas id="wheel" aria-label="Koło losowania kolęd"></canvas>
+    <svg class="pin" id="pin" viewBox="0 0 46 58" aria-hidden="true"><path d="M23 56 L5 16 A18 18 0 1 1 41 16 Z" fill="#f4c55b" stroke="#8a6512" stroke-width="2"/><circle cx="23" cy="17" r="7" fill="#d42638"/><circle cx="21" cy="15" r="2" fill="#fff" opacity=".7"/></svg>
+    <button class="hub" id="hub" aria-label="Zakręć kołem">Kręć!</button>
+  </div>
+  <div class="under">
+    <button class="big" id="spin">Zakręć kołem</button>
+    <p class="msg" id="wMsg"></p>
+  </div>
+</section>
+
+<div id="result" role="dialog" aria-live="assertive"><div class="card"><small>Wylosowano kolędę nr <span id="rNo"></span></small><h2 id="rTitle"></h2><p id="rBy"></p></div></div>
+
+<style>
+#songView .sheet{padding:22px 18px}
+#sTitle{font:700 clamp(28px,7vw,44px)/1.1 Merienda,Georgia,serif;color:var(--gold)}
+.meta{color:var(--mute);font-size:14px;margin:8px 0 14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools .grp{display:flex;align-items:center;gap:2px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px}
+.tools .grp button{border:0;background:none;min-width:44px;padding:0 12px}
+.tools button.on{background:var(--gold);color:#2a1a02;border-color:var(--gold);font-weight:700}
+.note{background:rgba(244,197,91,.1);border-left:4px solid var(--gold);padding:8px 14px;border-radius:8px;margin:0 0 16px;font-size:15px}
+.wait{color:var(--mute);font-size:15px;text-align:center;margin:18px 0 0}
+</style>
+<section id="songView" class="view">
+  <div class="tools">
+    <button id="chords">Pokaż chwyty</button>
+    <div class="grp"><button id="fDown" aria-label="Mniejszy tekst">A−</button><button id="fUp" aria-label="Większy tekst">A+</button></div>
+  </div>
+  <div class="sheet glass">
+    <h2 id="sTitle"></h2>
+    <div class="meta" id="sMeta"></div>
+    <div class="note" id="sNote" hidden></div>
+    <div class="lyrics" id="lyrics"></div>
+  </div>
+  <p class="wait">Następne losowanie zacznie się, gdy gospodarz wróci do koła.</p>
+</section>
+</main>
+
+<script src="lib/mqtt.min.js"></script>
+<script>
+//@COMMON_JS@
+</script>
+<script>
+{
+const {$, esc} = W;
+const store = W.store('kolo-gosc-');
+let cid = store.get('cid', ''); if (!cid) { cid = W.rid(); store.set('cid', cid); }
+let name = store.get('name', ''), sid = '', fs = store.get('fs', 22), showChords = store.get('chords', false);
+let client = null, net = 'off', state = null, song = null, anim = null, gotState = false, helloT = null, joinT = null;
+
+function view(v) { for (const s of ['joinView', 'wheelView', 'songView']) $(s).classList.toggle('on', s === v); }
+function status(msg) { $('status').textContent = msg || ''; $('status').classList.toggle('on', !!msg); }
+
+/* ---------- join ---------- */
+const qs = new URLSearchParams(location.search);
+$('name').value = name;
+$('sid').value = (qs.get('s') || store.get('sid', '') || '').replace(/\D/g, '').slice(0, 3);
+$('sid').addEventListener('input', () => { $('sid').value = $('sid').value.replace(/\D/g, '').slice(0, 3); });
+$('joinForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('name').value.trim(), s = $('sid').value.trim();
+  if (!n) { $('jErr').textContent = 'Wpisz swoje imię.'; $('name').focus(); return; }
+  if (!/^\d{3}$/.test(s)) { $('jErr').textContent = 'Numer sesji ma 3 cyfry.'; $('sid').focus(); return; }
+  $('jErr').textContent = '';
+  name = n; sid = s; store.set('name', name); store.set('sid', sid);
+  W.sound.unlock();
+  join();
+});
+$('leave').onclick = () => {
+  if (client) { client.pub('req', { type: 'bye', cid }); client.end(); client = null; }
+  clearInterval(helloT); clearTimeout(joinT); status(''); $('who').hidden = true; state = null; view('joinView');
+};
+
+function join() {
+  $('who').hidden = false; $('whoTxt').textContent = `${name} · sesja ${sid}`;
+  gotState = false; view('wheelView'); wheel.resize(); wheel.setPool([]); $('wMsg').textContent = 'Łączę z sesją…';
+  if (client) client.end();
+  client = W.sync({ sid, cid, subs: ['state', 'spin'], will: { type: 'bye', cid },
+    onStatus: s => { net = s; $('dot').className = 'dot ' + s; if (s === 'off') status('Brak połączenia – próbuję ponownie…'); else if (s === 'on' && gotState) status(''); },
+    onMsg });
+  if (!client) { status('Nie udało się wczytać połączenia. Odśwież stronę.'); return; }
+  client.onConnect = () => hello();
+  clearInterval(helloT); helloT = setInterval(hello, 25000);
+  clearTimeout(joinT); joinT = setTimeout(() => { if (!gotState) status(`Sesja ${sid} nie odpowiada. Sprawdź numer i czy strona gospodarza jest otwarta.`); }, 6000);
+}
+function hello() { if (client) client.pub('req', { type: 'hello', cid, name }); }
+
+/* ---------- messages from the master ---------- */
+function onMsg(t, m) {
+  if (t === 'state') {
+    if (!m) { gotState = false; status(`Sesja ${sid} została zakończona. Zapytaj o nowy numer.`); return; }
+    gotState = true; state = m; if (net === 'on') status('');
+    apply();
+  } else if (t === 'spin' && m && m.prm) {
+    startSpin(m);
+  }
+}
+function apply() {
+  if (!state || anim) return; // a running spin finishes first; it then calls apply()
+  if (state.phase === 'song' && state.song) showSong(state.song, state.by);
+  else {
+    wheel.setPool(state.pool || []);
+    view('wheelView'); wheel.resize();
+    $('spin').disabled = state.phase === 'spin';
+    $('wMsg').textContent = state.phase === 'spin' ? 'Trwa losowanie…' : 'Zakręć albo poczekaj, aż ktoś zakręci.';
+  }
+}
+function startSpin(m) {
+  if (anim) return;
+  anim = m.spinId; song = m.song;
+  view('wheelView'); wheel.resize(); $('spin').disabled = true;
+  $('wMsg').textContent = m.by ? `Kręci: ${m.by}` : 'Gospodarz kręci kołem…';
+  wheel.spin(m.pool, m.prm, () => {
+    $('rNo').textContent = m.song.n; $('rTitle').textContent = m.song.title; $('rBy').textContent = m.by ? `Kręciła/kręcił: ${m.by}` : '';
+    $('result').classList.add('on');
+    setTimeout(() => {
+      $('result').classList.remove('on'); wheel.finish(); anim = null;
+      if (state && state.phase !== 'song') state = { phase: 'song', song: m.song, by: m.by, pool: state.pool };
+      apply();
+    }, 2400);
+  });
+}
+function showSong(s, by) {
+  song = s;
+  $('sTitle').textContent = s.title;
+  $('sMeta').textContent = `Nr ${s.n}` + (showChords && s.key ? ` · Tonacja: ${s.key}` : '') + (by ? ` · wylosował(a): ${by}` : '');
+  $('sNote').hidden = !(showChords && s.note); $('sNote').textContent = s.note || '';
+  $('chords').classList.toggle('on', showChords); $('chords').textContent = showChords ? 'Ukryj chwyty' : 'Pokaż chwyty';
+  W.renderLyrics($('lyrics'), s.text, { size: fs, chords: showChords });
+  if (!$('songView').classList.contains('on')) { view('songView'); scrollTo(0, 0); }
+}
+
+/* ---------- spin request ---------- */
+const wheel = W.makeWheel($('wheel'), $('pin'), $('wheelBox'));
+wheel.empty = 'Czekam na gospodarza…';
+function ask() {
+  if (!client || net !== 'on' || anim || !state || state.phase !== 'idle') return;
+  W.sound.unlock();
+  client.pub('req', { type: 'spin', cid, name });
+  $('spin').disabled = true; $('wMsg').textContent = 'Wysłano – koło zaraz ruszy…';
+  setTimeout(() => { if (!anim) { $('spin').disabled = false; if (state && state.phase === 'idle') $('wMsg').textContent = 'Gospodarz jeszcze nie jest gotowy – spróbuj za chwilę.'; } }, 4000);
+}
+$('spin').onclick = ask; $('hub').onclick = ask; $('wheel').onclick = ask;
+
+$('chords').onclick = () => { showChords = !showChords; store.set('chords', showChords); if (song) showSong(song, state && state.by); };
+$('fUp').onclick = () => { fs = Math.min(40, fs + 2); store.set('fs', fs); if (song) showSong(song, state && state.by); };
+$('fDown').onclick = () => { fs = Math.max(14, fs - 2); store.set('fs', fs); if (song) showSong(song, state && state.by); };
+
+W.sound.on = false; // many phones ticking at once is too much; the iPad plays the sound
+W.snow($('snow')); W.keepAwake();
+addEventListener('pagehide', () => { if (client) client.pub('req', { type: 'bye', cid }); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && client) hello(); });
+
+if (name && /^\d{3}$/.test($('sid').value) && store.get('sid', '') === $('sid').value) { sid = $('sid').value; join(); }
+else { view('joinView'); (name ? $('sid') : $('name')).focus(); }
+}
+</script>
+</body>
+</html>

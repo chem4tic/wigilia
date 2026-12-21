@@ -1,9 +1,11 @@
 """Pull the songs out of a saved copy of the live page back into songs/*.cho.
 
-Songs edited, added or deleted in the app's editor live only inside the
-published page. To bring those changes into the repo, save the page's
-HTML (for example as live.html) and run:
+Songs edited, added or deleted in the app's editor are kept on the device
+that edited them. To bring them into the repo, use the songbook's
+"Eksportuj plik" button (gives spiewnik-wigilia.json), or save the page's
+HTML, and run one of:
 
+    python3 tools/extract.py spiewnik-wigilia.json
     python3 tools/extract.py live.html
 
 This rewrites songs/ to match the page exactly (files are renumbered in
@@ -21,11 +23,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
-    html = open(sys.argv[1], encoding='utf-8').read()
-    m = re.search(r'<script[^>]*id="songs-data"[^>]*>(.*?)</script>', html, re.S)
-    if not m:
-        raise SystemExit('no <script id="songs-data"> found in that file')
-    songs = json.loads(m.group(1))
+    raw = open(sys.argv[1], encoding='utf-8').read()
+    if raw.lstrip().startswith('['):
+        songs = json.loads(raw)
+    else:
+        m = re.search(r'<script[^>]*id="songs-data"[^>]*>(.*?)</script>', raw, re.S)
+        if not m:
+            raise SystemExit('no <script id="songs-data"> found in that file')
+        songs = json.loads(m.group(1))
     for old in glob.glob(os.path.join(ROOT, 'songs', '*.cho')):
         os.remove(old)
     for i, s in enumerate(songs, 1):

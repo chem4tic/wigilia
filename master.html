@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wigilijne śpiewanie 2026</title>
+<meta name="claude:search" content="A Christmas carol party game: spin a festive wheel that slowly winds down to draw a Polish carol, and the page opens its lyrics with guitar chords. Includes an editable songbook of traditional Polish carols (kolędy) where songs can be added, changed or removed, with chord transposition and adjustable text size. Works like a wheel of fortune plus a chord songbook, made for passing an iPad around.">
+<link data-own rel="preconnect" href="https://fonts.googleapis.com">
+<link data-own href="https://fonts.googleapis.com/css2?family=Merienda:wght@700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style data-own>
+/* Shared by master.html and index.html (inlined by tools/build.py) */
+:root{color-scheme:dark;--bg:#06231a;--bg2:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--ink:#f7f4ec;--mute:#a9c1b5;--red:#d42638;--gold:#f4c55b;--glass:rgba(10,45,34,.55)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+ background:radial-gradient(1200px 700px at 28% 38%,rgba(244,197,91,.16),transparent 60%),radial-gradient(900px 600px at 95% 0%,rgba(212,38,56,.20),transparent 60%),radial-gradient(900px 700px at 0% 100%,rgba(30,120,85,.35),transparent 60%),linear-gradient(160deg,#0a3326,#041a13);background-attachment:fixed}
+h1,h2{line-height:1.08;margin:0;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:999px;min-height:44px;padding:0 18px;background:var(--bg2);border:1px solid var(--line);transition:background .2s,transform .1s}
+button:hover{background:rgba(255,255,255,.12)}button:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+a{color:var(--gold)}
+input[type=text],input[type=tel],textarea{font:16px/1.5 Outfit,sans-serif;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.view{display:none;position:relative;z-index:1}.view.on{display:block}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;position:sticky;top:0;z-index:10;background:rgba(5,28,20,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header h1{font:700 clamp(18px,3vw,24px)/1.1 Merienda,Georgia,serif;color:var(--gold);margin-right:auto;display:flex;align-items:center;gap:10px}
+header h1 svg{width:26px;height:26px;flex:none}
+nav{display:flex;gap:8px}
+nav button.cur{background:var(--gold);color:#2a1a02;border-color:var(--gold);font-weight:700}
+
+/* wheel */
+.wheelBox{position:relative;width:min(100%,76vh);aspect-ratio:1;margin:0 auto}
+.wheelBox::before{content:"";position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(circle,rgba(244,197,91,.35),transparent 65%);filter:blur(10px);opacity:.7;transition:opacity .4s}
+.wheelBox.spinning::before{opacity:1}
+.wheelBox canvas{position:relative;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
+.pin{position:absolute;left:50%;top:-14px;width:46px;height:58px;margin-left:-23px;transform-origin:50% 28%;filter:drop-shadow(0 4px 6px #0009);z-index:2;transition:transform .07s}
+.pin.flap{transform:rotate(-22deg);transition:none}
+.hub{position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff5263,#b0182a);border:4px solid var(--gold);color:#fff;font:700 clamp(15px,2.6vw,23px)/1 Outfit,sans-serif;display:grid;place-items:center;box-shadow:0 6px 22px #000a,inset 0 2px 6px rgba(255,255,255,.35);min-height:0;padding:0;z-index:2}
+.hub:hover{background:radial-gradient(circle at 35% 30%,#ff6676,#c01d30)}
+.hub:active{transform:translate(-50%,-50%) scale(.96)}
+.big{background:linear-gradient(180deg,#e63345,#b81c2e);border:0;color:#fff;font-weight:700;font-size:20px;min-height:62px;padding:0 36px;box-shadow:0 10px 24px rgba(212,38,56,.4)}
+.big:hover{background:linear-gradient(180deg,#f04456,#c42234)}
+.big:disabled{opacity:.6;cursor:default}
+
+/* result card */
+#result{position:fixed;inset:0;display:none;place-items:center;background:rgba(3,18,13,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:30;padding:20px;text-align:center}
+#result.on{display:grid}
+#result .card{background:linear-gradient(180deg,#e0303f,#a9172a);border:3px solid var(--gold);border-radius:28px;padding:32px 36px;max-width:580px;box-shadow:0 24px 70px #000b;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+#result small{display:block;font-size:16px;opacity:.9}
+#result h2{font-family:Merienda,Georgia,serif;font-size:clamp(30px,6vw,46px);margin:12px 0}
+#result p{margin:0;opacity:.85}
+@keyframes pop{from{transform:scale(.6) rotate(-4deg);opacity:0}}
+
+/* lyrics */
+.lyrics{--fs:20px;font-size:var(--fs)}
+.st{margin:0 0 1.3em}
+.st.ref{border-left:4px solid var(--red);padding-left:14px}
+.st.ref::before{content:"Refren";display:block;font-size:13px;font-weight:700;color:#ff8b95;margin-bottom:2px}
+.ln{display:flex;flex-wrap:wrap;align-items:flex-end;line-height:1.25;margin-bottom:.35em}
+.sg{display:inline-flex;flex-direction:column;white-space:pre}
+.ch{color:var(--gold);font-weight:700;font-size:.82em;min-height:1.2em;padding-right:.45em}
+.ln.plain .ch{display:none}
+.ln.txt{display:block;white-space:normal;line-height:1.4}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#888;vertical-align:middle;margin-right:6px}
+.dot.on{background:#4ade80;box-shadow:0 0 8px #4ade80}.dot.wait{background:var(--gold)}.dot.off{background:#f87171}
+
+#banner{display:none;margin:12px auto 0;width:calc(100% - 32px);max-width:1208px;padding:10px 16px;border-radius:14px;background:rgba(212,38,56,.2);border:1px solid rgba(212,38,56,.5);font-size:15px;position:relative;z-index:1}
+#banner.on{display:block}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header>
+  <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 7.3l5-.7z" fill="#f4c55b"/><path d="M11 17h2v5h-2z" fill="#f4c55b"/></svg>Wigilijne śpiewanie 2026</h1>
+  <nav>
+    <button id="nWheel" data-go="">Koło</button>
+    <button id="nList" data-go="lista">Śpiewnik</button>
+  </nav>
+</header>
+<div id="banner" role="status"></div>
+
+<style data-own>
+#wheelView{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+.stage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.side{padding:26px}
+.side h2{font-size:clamp(30px,4vw,46px);margin-bottom:8px}
+.side p{color:var(--mute);margin:0 0 18px;max-width:46ch}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.count{font-size:15px;color:var(--mute)}
+.count b{color:var(--gold);font-size:22px}
+label.tg{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute);min-height:44px}
+label.tg input{width:22px;height:22px;accent-color:var(--red)}
+.sung{margin-top:12px;font-size:14px;color:var(--mute)}
+.chips span{display:inline-block;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:4px 4px 0 0}
+.sess{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.sess .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sess .num{font:700 40px/1 Outfit,sans-serif;color:var(--gold);letter-spacing:.06em}
+.sess .lbl{font-size:14px;color:var(--mute)}
+.sess .top button{margin-left:auto}
+.guests{font-size:14px;color:var(--mute);margin-top:8px}
+.guests .chips span{color:var(--ink)}
+</style>
+<section id="wheelView" class="view">
+  <div class="stage">
+    <div class="wheelBox" id="wheelBox">
+      <canvas id="wheel" aria-label="Koło losowania kolęd"></canvas>
+      <svg class="pin" id="pin" viewBox="0 0 46 58" aria-hidden="true"><path d="M23 56 L5 16 A18 18 0 1 1 41 16 Z" fill="#f4c55b" stroke="#8a6512" stroke-width="2"/><circle cx="23" cy="17" r="7" fill="#d42638"/><circle cx="21" cy="15" r="2" fill="#fff" opacity=".7"/></svg>
+      <button class="hub" id="hub" aria-label="Zakręć kołem">Kręć!</button>
+    </div>
+    <div class="side glass">
+      <h2>Kto teraz śpiewa?</h2>
+      <p>Zakręć tutaj albo z telefonu. Wylosowana kolęda pojawi się u wszystkich.</p>
+      <button class="big" id="spin">Zakręć kołem</button>
+      <div class="row"><div class="count" id="count"></div></div>
+      <label class="tg"><input type="checkbox" id="noRepeat" checked> Bez powtórzeń: zaśpiewane kolędy znikają z koła</label>
+      <label class="tg"><input type="checkbox" id="sound" checked> Dźwięk kręcenia</label>
+      <div class="row"><button id="reset">Przywróć wszystkie na koło</button></div>
+      <div class="sung chips" id="sungList"></div>
+      <div class="sess">
+        <div class="top">
+          <div><div class="lbl"><span class="dot" id="dot"></span><span id="netTxt">Łączenie…</span></div><div class="num" id="sidNum">---</div></div>
+          <button id="qrBtn">Kod QR do dołączenia</button>
+        </div>
+        <div class="guests" id="guests">Nikt jeszcze nie dołączył.</div>
+        <div class="row"><button id="newSess">Nowa sesja</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="result" role="dialog" aria-live="assertive"><div class="card"><small>Wylosowano kolędę nr <span id="rNo"></span></small><h2 id="rTitle"></h2><p id="rBy">Otwieram śpiewnik…</p></div></div>
+
+<style data-own>
+#qr{position:fixed;inset:0;display:none;place-items:center;background:rgba(3,18,13,.85);z-index:35;padding:20px;text-align:center}
+#qr.on{display:grid}
+#qr .card{padding:26px 30px;max-width:520px;width:100%}
+#qr .code{background:#fff;border-radius:18px;padding:14px;width:min(100%,360px);margin:14px auto}
+#qr .code svg{display:block;width:100%;height:auto}
+#qr .num{font:700 56px/1 Outfit,sans-serif;color:var(--gold);letter-spacing:.08em}
+#qr .url{font-size:14px;color:var(--mute);word-break:break-all;margin:6px 0 16px}
+</style>
+<div id="qr" role="dialog" aria-modal="true" aria-label="Kod QR do dołączenia"><div class="card glass">
+  <h2>Dołącz do śpiewania</h2>
+  <div class="code" id="qrCode"></div>
+  <div class="lbl">Numer sesji</div><div class="num" id="qrNum"></div>
+  <div class="url" id="qrUrl"></div>
+  <button id="qrClose">Zamknij</button>
+</div></div>
+
+<style data-own>
+#listView{max-width:1240px;margin:0 auto;padding:24px 16px 40px}
+.lhead{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:18px}
+.lhead>div{margin-right:auto}
+#listView h2{font-size:clamp(32px,4vw,44px)}
+#listView p{color:var(--mute);margin:6px 0 0}
+.add{background:var(--gold);color:#2a1a02;border-color:var(--gold);font-weight:700}
+.add:hover{background:#ffd479}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;list-style:none;padding:0;margin:0}
+.grid li{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:16px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.grid li:hover{border-color:var(--gold)}
+.grid a{flex:1;display:flex;gap:12px;align-items:center;padding:12px 14px;color:var(--ink);text-decoration:none;min-height:58px}
+.grid .n{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-weight:700;color:var(--gold);font-size:15px}
+.grid .k{margin-left:auto;font-size:13px;color:var(--mute)}
+.grid .done .n{background:var(--red);color:#fff}
+.grid .ed{border:0;border-left:1px solid var(--line);border-radius:0 16px 16px 0;background:none;font-size:14px;color:var(--mute);padding:0 14px}
+.grid .ed:hover{color:var(--gold)}
+.backup{margin-top:26px;font-size:14px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+<section id="listView" class="view">
+  <div class="lhead">
+    <div><h2>Śpiewnik</h2><p id="lCount"></p></div>
+    <button class="add" id="addSong">+ Dodaj kolędę</button>
+  </div>
+  <ul class="grid" id="grid"></ul>
+  <div class="backup">
+    <span>Kopia zapasowa śpiewnika:</span>
+    <button id="exp">Eksportuj plik</button>
+    <button id="imp">Importuj plik</button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+    <button id="restore">Przywróć oryginalny śpiewnik</button>
+  </div>
+</section>
+
+<style data-own>
+#songView{max-width:900px;margin:0 auto;padding:18px 16px 60px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.tools .grp{display:flex;align-items:center;gap:2px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px}
+.tools .grp button{border:0;background:none;min-width:44px;padding:0 12px}
+.tools .grp span{font-size:14px;color:var(--mute);padding:0 6px;white-space:nowrap}
+.spinAgain{margin-left:auto;background:linear-gradient(180deg,#e63345,#b81c2e);border:0;font-weight:700;color:#fff}
+.sheet{padding:28px 30px}
+@media(max-width:600px){.sheet{padding:20px 16px}}
+#sTitle{font:700 clamp(32px,5vw,50px)/1.1 Merienda,Georgia,serif;color:var(--gold)}
+.meta{color:var(--mute);font-size:15px;margin:10px 0 22px}
+.meta b{color:var(--ink)}
+.live{display:inline-block;background:rgba(74,222,128,.15);color:#86efac;border:1px solid rgba(74,222,128,.4);border-radius:999px;padding:1px 10px;font-size:13px;margin-left:8px}
+.note{background:rgba(244,197,91,.1);border-left:4px solid var(--gold);padding:8px 14px;border-radius:8px;margin:0 0 20px;font-size:15px}
+.src{margin-top:26px;font-size:14px;color:var(--mute)}
+</style>
+<section id="songView" class="view">
+  <div class="tools">
+    <button id="back">← Śpiewnik</button>
+    <div class="grp"><button id="tDown" aria-label="Transponuj w dół">−</button><span id="tVal">Tonacja</span><button id="tUp" aria-label="Transponuj w górę">+</button></div>
+    <div class="grp"><button id="fDown" aria-label="Mniejszy tekst">A−</button><button id="fUp" aria-label="Większy tekst">A+</button></div>
+    <div class="grp"><button id="nota">a → Am</button></div>
+    <button id="editSong">Edytuj</button>
+    <button id="share">Pokaż wszystkim</button>
+    <button class="spinAgain" id="again">Następne losowanie</button>
+  </div>
+  <div class="sheet glass">
+    <h2 id="sTitle"></h2>
+    <div class="meta" id="sMeta"></div>
+    <div class="note" id="sNote" hidden></div>
+    <div class="lyrics" id="lyrics"></div>
+    <p class="src" id="sSrc"></p>
+  </div>
+</section>
+
+<style data-own>
+#editView{max-width:1240px;margin:0 auto;padding:22px 16px 60px}
+#editView h2{font-size:clamp(28px,4vw,40px);margin-bottom:16px}
+.ed2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.ed2{grid-template-columns:minmax(0,1fr)}}
+.form{padding:22px;display:grid;gap:14px;align-content:start}
+.form label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+textarea{font-family:ui-monospace,Menlo,monospace;font-size:16px;min-height:420px;resize:vertical}
+.help{font-size:14px;color:var(--mute);background:rgba(255,255,255,.04);border-radius:12px;padding:10px 14px}
+.help code{color:var(--gold)}
+.ins{display:flex;gap:6px;flex-wrap:wrap}
+.ins button{min-height:40px;font-size:14px;padding:0 12px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.save{background:var(--gold);color:#2a1a02;border-color:var(--gold);font-weight:700}
+.del{margin-left:auto;color:#ff9aa4;border-color:rgba(255,120,130,.4)}
+.prev{padding:22px}
+.prev h3{margin:0 0 4px;font:700 26px/1.1 Merienda,Georgia,serif;color:var(--gold)}
+.prev .meta{margin:4px 0 14px}
+.err{color:#ff9aa4;font-size:14px;min-height:1em}
+</style>
+<section id="editView" class="view">
+  <h2 id="eHead">Edytuj kolędę</h2>
+  <div class="ed2">
+    <form class="form glass" id="eForm">
+      <div class="two">
+        <label>Tytuł<input type="text" id="eTitle" required autocomplete="off"></label>
+        <label>Tonacja<input type="text" id="eKey" placeholder="np. G albo a" autocomplete="off"></label>
+      </div>
+      <label>Uwaga (opcjonalnie)<input type="text" id="eNote" autocomplete="off" placeholder="np. Metrum 3/4"></label>
+      <label>Tekst z chwytami<textarea id="eText" spellcheck="false"></textarea></label>
+      <div class="ins">
+        <button type="button" data-ins="[]">Wstaw akord [ ]</button>
+        <button type="button" id="insRef">Oznacz refren</button>
+        <button type="button" data-ins="[G]">[G]</button>
+        <button type="button" data-ins="[C]">[C]</button>
+        <button type="button" data-ins="[D]">[D]</button>
+        <button type="button" data-ins="[a]">[a]</button>
+        <button type="button" data-ins="[e]">[e]</button>
+      </div>
+      <div class="help">Akord wpisz w nawiasach kwadratowych tuż przed sylabą, na którą wypada: <code>[G]Cicha noc, [D]święta noc</code>. Małe litery to akordy molowe (<code>[a]</code> = Am). Pusta linia oddziela zwrotki. Refren zaznacz i naciśnij „Oznacz refren” (dodaje <code>{soc}</code> i <code>{eoc}</code>).</div>
+      <div class="err" id="eErr"></div>
+      <div class="acts">
+        <button type="submit" class="save" id="eSave">Zapisz</button>
+        <button type="button" id="eCancel">Anuluj</button>
+        <button type="button" class="del" id="eDel">Usuń kolędę</button>
+      </div>
+    </form>
+    <div class="prev glass" aria-live="polite">
+      <div class="meta" style="margin:0 0 8px">Podgląd</div>
+      <h3 id="pTitle"></h3>
+      <div class="meta" id="pMeta"></div>
+      <div class="lyrics" id="pLyrics"></div>
+    </div>
+  </div>
+</section>
+
+<style data-own>
+#confirm{position:fixed;inset:0;display:none;place-items:center;background:rgba(3,18,13,.78);z-index:40;padding:20px}
+#confirm.on{display:grid}
+#confirm .card{max-width:440px;padding:26px;text-align:center}
+#confirm p{margin:0 0 18px;font-size:18px}
+#confirm .acts{justify-content:center}
+.danger{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+</style>
+<div id="confirm" role="dialog" aria-modal="true"><div class="card glass"><p id="cMsg"></p><div class="acts"><button id="cNo">Anuluj</button><button class="danger" id="cYes">Tak</button></div></div></div>
+
+<script data-own src="lib/mqtt.min.js"></script>
+<script data-own src="lib/qrcode.js"></script>
+<script data-own type="application/json" id="songs-data">[{"slug": "cicha-noc", "title": "Cicha noc", "key": "G", "note": "Ozdobniki septymowe (D7, G7, a7) można opuścić", "text": "[G]Cicha noc, święta noc,\n[D]Pokój [D7]niesie [G]ludziom [G7]wszem.\n[C]A u [a7]żłóbka [G]Matka Święta,\n[C]Czuwa [a7]sama [G]uśmiechnięta.\n[D]Nad Dzie[D7]ciątka [G]sne-[e]em,\n[G]Nad Dzie[D]ciątka [G]snem.\n\n[G]Cicha noc, święta noc,\n[D]Pastusz[D7]kowie [G]od swych [G7]trzód\n[C]Biegną [a7]wielce [G]zadziwieni,\n[C]Za A[a7]nielskim [G]głosem pieni,\n[D]Gdzie się [D7]spełnił [G]cu-[e]ud,\n[G]Gdzie się [D]spełnił [G]cud.\n\n[G]Cicha noc, święta noc,\n[D]Naro[D7]dzony [G]Boży [G7]Syn.\n[C]Pan Wiel[a7]kiego [G]Majestatu,\n[C]Niesie [a7]dziś ca[G]łemu światu,\n[D]Odku[D7]pienie [G]wi-[e]in,\n[G]Odku[D]pienie [G]win.\n\n[G]Cicha noc, święta noc,\n[D]Jakiż w [D7]Tobie [G]dzisiaj [G7]cud,\n[C]W Betle[a7]jem dzie[G]cina święta\n[C]Wznosi [a7]w górę [G]swe rączęta,\n[D]Błogo[D7]sławi [G]lu-[e]ud,\n[G]Błogo[D]sławi [G]lud.", "src": true}, {"slug": "przybiezeli-do-betlejem", "title": "Przybieżeli do Betlejem", "key": "G", "note": "", "text": "[G]Przybieżeli do [D]Betlejem [G]pasterze,\n[G]Grając skocznie [D]Dzieciąteczku [G]na lirze.\n{soc}\n[C]Chwała na wysoko[G]ści, [D7]chwała na wysoko[G]ści,\n[C]A pokój [G]na [D7]zie[G]mi.\n{eoc}\n\n[G]Oddawali [D]swe ukłony [G]w pokorze,\n[G]Tobie z serca [D]ochotnego, [G]o Boże!\n\n[G]Anioł Pański [D]sam ogłosił [G]te dziwy,\n[G]Których oni [D]nie słyszeli [G]jak żywi.\n\n[G]Dziwili się [D]napowietrznej [G]muzyce\n[G]I myśleli, [D]co to będzie [G]za Dziecię?", "src": true}, {"slug": "dzisiaj-w-betlejem", "title": "Dzisiaj w Betlejem", "key": "D", "note": "", "text": "[D]Dzisiaj w Betle[A]jem, [D]dzisiaj w Betle[A]jem\n[D]wesoła [G]no[A7]wi[D]na,\n[D]że Panna [A]czysta, [D]że Panna [A]czysta\n[D]porodzi[G]ła [A7]Sy[D]na.\n{soc}\n[D]Chrystus się [G]rodzi, [A7]nas oswo[D]bodzi,\n[D]Anieli [G]grają, [A7]króle wi[D]tają,\n[G]pasterze śpie[D]wają, [A7]bydlęta klę[D]kają,\n[G]cuda, [A7]cuda ogła[D]szają.\n{eoc}\n\n[D]Maryja [A]Panna, [D]Maryja [A]Panna\n[D]Dzieciątko [G]pia[A7]stu[D]je,\n[D]i Józef [A]Święty, [D]i Józef [A]Święty\n[D]Ono pie[G]lę[A7]gnu[D]je.\n\n[D]Choć w stajenecz[A]ce, [D]choć w stajenecz[A]ce\n[D]Panna Sy[G]na [A7]ro[D]dzi,\n[D]przecież On [A]wkrótce, [D]przecież On [A]wkrótce\n[D]ludzi oswo[G]bo[A7]dzi[D].\n\n[D]I Trzej Kró[A]lowie, [D]i Trzej Kró[A]lowie\n[D]od wschodu [G]przy[A7]by[D]li,\n[D]i dary [A]Panu, [D]i dary [A]Panu\n[D]kosztowne [G]zło[A7]ży[D]li.", "src": true}, {"slug": "wsrod-nocnej-ciszy", "title": "Wśród nocnej ciszy", "key": "C", "note": "", "text": "[C]Wśród [G7]nocnej [C]ci[G]szy [C]głos się [G7]rozcho[C]dzi: [G]\n[C]Wstań[G7]cie, pas[C]te[G]rze, [C]Bóg się [G7]wam ro[C]dzi! [G]\n[C]Czym prędzej się [d7]wybi[G]erajcie, |\n[C]Do Betlejem [d7]pos[G]pieszajcie |\n[C]Przywi[G7]tać Pa[a]na. |\n[C]Przywi[G]tać Pa[C]na. |\n\n[C]Po[G7]szli, zna[C]le[G]źli [C]Dziecią[G7]tko w żło[C]bie [G]\n[C]Z wszyst[G7]kimi [C]zna[G]ki [C]dany[G7]mi so[C]bie. [G]\n[C]Jako Bogu [d7]cześć Mu [G]dali, |\n[C]A witając [d7]zawo[G]łali |\n[C]Z wielkiej [G7]rado[a]ści: |\n[C]Z wielkiej [G]radoś[C]ci: |\n\n[C]Ach, [G7]witaj [C]Zba[G]wco [C]z dawna [G7]żąda[C]ny, [G]\n[C]Czte[G7]ry ty[C]sią[G]ce [C]lat wy[G7]gląda[C]ny [G]\n[C]Na Ciebie kró[d7]le, pro[G]rocy |\n[C]Czekali, a [d7]Tyś tej [G]nocy |\n[C]Nam się [G7]obja[a]wił. |\n[C]Nam się [G]obja[C]wił. |\n\n[C]I [G7]my cze[C]ka[G]my [C]na Cie[G7]bie, Pa[C]na, [G]\n[C]A [G7]skoro [C]przyj[G]dziesz [C]na głos [G7]kapła[C]na, [G]\n[C]Padniemy na [d7]twarz przed [G]Tobą, |\n[C]Wierząc, żeś jest [d7]pod os[G]łoną |\n[C]Chleba [G7]i wi[a]na. |\n[C]Chleba [G]i wi[C]na. |", "src": true}, {"slug": "bog-sie-rodzi", "title": "Bóg się rodzi", "key": "C", "note": "Słowa: Franciszek Karpiński", "text": "[C]Bóg się [G]rodzi, [C]moc tru[G]chleje,\n[C]Pan nie[F]biosów [G]obna[C]żony;\n[C]Ogień [G]krzepnie, [C]blask ciem[G]nieje,\n[C]Ma gra[F]nice [G]Nieskoń[C]czony.\n[C]Wzgardzony, [G]okryty [C]chwałą,\n[C]Śmiertelny [G]Król nad wie[C]kami;\n[F]A Słowo [C]ciałem się [G]stało\n[C]I miesz[G]kało między [C]nami.\n\n[C]Cóż masz, [G]niebo, [C]nad zie[G]miany?\n[C]Bóg po[F]rzucił [G]szczęście [C]swoje,\n[C]Wszedł mię[G]dzy lud [C]uko[G]chany,\n[C]Dzieląc [F]z nim tru[G]dy i [C]znoje.\n[C]Niemało [G]cierpiał, nie[C]mało,\n[C]Żeśmy [G]byli winni [C]sami.\n[F]A Słowo [C]ciałem się [G]stało\n[C]I miesz[G]kało między [C]nami.\n\n[C]W nędznej [G]szopie [C]uro[G]dzony,\n[C]Żłób mu [F]za ko[G]lebkę [C]dano!\n[C]Cóż jest, [G]czym był [C]oto[G]czony?\n[C]Bydło, [F]paste[G]rze i [C]siano.\n[C]Ubodzy, [G]was to spo[C]tkało\n[C]Witać [G]Go przed boga[C]czami!\n[F]A Słowo [C]ciałem się [G]stało\n[C]I miesz[G]kało między [C]nami.\n\n[C]Podnieś [G]rękę, [C]Boże [G]Dziecię,\n[C]Błogo[F]sław Oj[G]czyznę [C]miłą,\n[C]W dobrych [G]radach, [C]w dobrym [G]bycie\n[C]Wspieraj [F]jej si[G]łę swą [C]siłą.\n[C]Dom nasz [G]i majętność [C]całą\n[C]I wszyst[G]kie wioski z mia[C]stami.\n[F]A Słowo [C]ciałem się [G]stało\n[C]I miesz[G]kało między [C]nami.", "src": true}, {"slug": "gdy-sliczna-panna", "title": "Gdy śliczna Panna", "key": "G", "note": "", "text": "[G]Gdy [C]śliczna [G]Pan[e]na [a]Syna [D]koły[D7]sa-[G]ła,\n[G]Z wiel[C]kim we[G]se[e]lem [a]tak Je[D]mu śpie[D7]wa-[G]ła.\n{soc}\n[e]Li li li li [a]laj, [D]moje [D7]Dziecią[C]te[G]czko,\n[G]Li li [G7]li li [C]laj[c], [G]śliczne [a]Panią[D]te[G]czko.\n{eoc}\n\n[G]Wszyst[C]ko stwo[G]rze[e]nie, [a]śpiewaj [D]Panu [D7]swe[G]mu,\n[G]Po[C]móż w ra[G]do[e]ści [a]wielkiej [D]sercu [D7]me-[G]mu.\n{soc}\n[e]Li li li li [a]laj, [D]wielki [D7]Króle[C]wi[G]czu,\n[G]Li li [G7]li li [C]laj[c], [G]niebies[a]ki Dzie[D]dzi[G]cu.\n{eoc}\n\n[G]Syp[C]cie się z [G]nie[e]ba, [a]liczni [D]anio[D7]ło-[G]wie,\n[G]Śpie[C]wajcie [G]Pa[e]nu, [a]niebies[D]cy du[D7]cho[G]wie.\n{soc}\n[e]Li li li li [a]laj, [D]mój won[D7]ny kwia[C]te[G]czku,\n[G]Li li [G7]li li [C]laj[c] w [G]ubo[a]gim żło[D]be[G]czku.\n{eoc}\n\n[G]Cic[C]ho, wie[G]trzy[e]ku, [a]cicho [D]połud[D7]nio[G]wy,\n[G]Ci[C]cho po[G]wie[e]waj, [a]niech śpi [D]Panicz[D7]no-[G]wy.\n{soc}\n[e]Li li li li [a]laj, [D]mój wdzię[D7]czny Sy[C]na[G]czku,\n[G]Li li [G7]li li [C]laj[c], [G]milu[a]chny Ro[D]ba[G]czku.\n{eoc}", "src": true}, {"slug": "lulajze-jezuniu", "title": "Lulajże, Jezuniu", "key": "G", "note": "", "text": "[G]Lulajże, Je[D]zuniu, [G]moja pe[D]rełko,\n[G]Lulaj, ulu[D]bione me [G]pieści[D]deł[G]ko.\n{soc}\n[G]Lulajże, Je[C]zuniu, [G]lulajże, [D]lulaj,\n[G]A Ty Go, Ma[C]tulu, [G]w płaczu u[D]tu[G]laj.\n{eoc}\n\n[G]Zamknijże zna[D]żone [G]płaczem po[D]wieczki,\n[G]Utulże zem[D]dlone [G]łkaniem u[D]stecz[G]ki.\n\n[G]Lulajże, pięk[D]niuchny [G]nasz anio[D]łeczku,\n[G]Lulajże, wdzięcz[D]niuchny [G]świata kwia[D]tecz[G]ku.\n\n[G]Lulajże, ró[D]życzko [G]najozdo[D]bniejsza,\n[G]Lulajże, li[D]lijko [G]najprzyje[D]mniej[G]sza.", "src": true}, {"slug": "gdy-sie-chrystus-rodzi", "title": "Gdy się Chrystus rodzi", "key": "C", "note": "", "text": "[C]Gdy się Chrystus [G]rodzi [C]i na świat przy[G]chodzi,\n[C]Ciemna noc w ja[F]sności [C]promie[G]nistej [C]brodzi.\n[F]Aniołowie się ra[C]dują, [G]pod niebiosy wyśpie[C]wują:\n{soc}\n[F]Gloria, [C]gloria, [G]gloria in ex[C]celsis [G]De[C]o!\n{eoc}\n\n[C]Mówią do pa[G]sterzy, [C]którzy trzód swych [G]strzegli,\n[C]Aby do Be[F]tlejem [C]czym prę[G]dzej po[C]biegli,\n[F]Bo narodził się Zba[C]wiciel, [G]wszego świata Odku[C]piciel.\n\n[C]„O niebieskie [G]duchy [C]i posłowie [G]nieba,\n[C]Powiedzcież wy[F]raźniej, [C]co nam [G]czynić [C]trzeba:\n[F]Bo my nic nie poj[C]mujemy, [G]ledwo od strachu ży[C]jemy”.\n\n[C]„Idźcie do Be[G]tlejem, [C]gdzie Dziecię zro[G]dzone,\n[C]W pieluszki po[F]wite, [C]w żłobie [G]poło[C]żone:\n[F]Oddajcie Mu pokłon [C]boski, [G]On osłodzi wasze [C]troski”.", "src": true}, {"slug": "gore-gwiazda", "title": "Gore gwiazda", "key": "a", "note": "Intro: C G C G7 E E7 a (x2). Tekst gwarą podhalańską.", "text": "Go[a]re gwiozda Jezu[C]sowi w łobło[d]ku, w łobłoku[E],\nJó[a]zef z Panną as[C]ystują przy b[d]oku, przy boku[E].\n{soc}\nHe[C]jże ino dyn[G]y, dyna, narod[C]ził się Bóg dz[G7]iecina\nw Be[E]tlejem, w Bet[E7]lejem.[a]\n{eoc}\n\nPa[a]stuskowie z poda[C]runki przybie[d]gli, przybiegli[E],\nW ko[a]ło sopę ło pół[C]nocy łobie[d]gli, łobiegli[E].\n\nA[a]nioł Pański sam o[C]głosił te dzi[d]wy, te dziwy[E],\nKtó[a]rych oni nie sły[C]seli jak zy[d]wi, jak zywi[E].\n\nWó[a]ł i osioł w par[C]ze służą przy żło[d]bie, przy żłobie[E],\nHu[a]czą, buczą deli[C]katnej oso[d]bie, osobie[E].\n\nA[a]nioł Pański ku[C]ranciki wycina, [d]wycino[E],\nStąd [a]pociecha dla [C]człowieka jedy[d]no, jedyno[E].\n\nI [a]królowie Dzie[C]ciąteczko znaleź[d]li, znaleźli[E],\nNa [a]wielbłądach mnóst[C]wo darów przywie[d]źli, przywieźli[E].", "src": true}, {"slug": "do-szopy-hej-pasterze", "title": "Do szopy, hej pasterze", "key": "D", "note": "", "text": "[D]Do szopy, [A]hej pasterze,\n[A7]Do szopy, [D]bo tam cud!\nSyn Boży [A]w żłobie leży,\n[A7]By zbawić l[D]udzki ród.\n{soc}\nŚ[D]piewajcie A[A]niołowie,\nPast[G]erze, [D]grajcie Mu.\n[h]Kłaniajcie [e]się Królowie,\n[A7]Nie zbudźcie [D]Go ze snu.\n{eoc}\n\n[D]Padnijmy n[A]a kolana,\n[A7]To Dziecię [D]to nasz Bóg,\n[D]Witajmy [A]swego Pana,\n[A7]Wdzięczności [D]złóżmy dług.", "src": true}, {"slug": "pojdzmy-wszyscy-do-stajenki", "title": "Pójdźmy wszyscy do stajenki", "key": "G", "note": "", "text": "[G]Pójdźmy wszyscy do stajenki,\ndo Jezusa i Panienki.\n[a]Powi[D]tajmy [G]Maleń[e]kiego\n[D]i Maryję, [G]Matkę [G7]Jego.\n[a]Powi[D]tajmy [G]Maleń[e]kiego\n[D]i Maryję, [C]Matkę [G]Jego.\n\n[G]Witaj, Jezu ukochany,\nod Patryjarchów czekany.\n[a]Od Pro[D]roków [G]ogło[e]szony,\n[D]od narodów [G]uprag[G7]niony.\n[a]Od Pro[D]roków [G]ogło[e]szony,\n[D]od narodów [C]uprag[G]niony.\n\n[G]Witaj, Dziecineczko w żłobie,\nwyznajemy Boga w Tobie.\n[a]Coś się [D]naro[G]dził tej [e]nocy,\n[D]byś nas wyrwał z [G]czarta [G7]mocy.\n[a]Coś się [D]naro[G]dził tej [e]nocy,\n[D]byś nas wyrwał z [C]czarta [G]mocy.\n\n[G]Witaj, Jezu, nam zjawiony,\nwitaj, dwakroć narodzony.\n[a]Raz z Oj[D]ca przed [G]wieków [e]wiekiem,\n[D]a teraz z ma[G]tki czło[G7]wiekiem.\n[a]Raz z Oj[D]ca przed [G]wieków [e]wiekiem,\n[D]a teraz z ma[C]tki czło[G]wiekiem.\n\n[G]Któż to słyszał takie dziwy?\nTyś człowiek i Bóg prawdziwy.\n[a]Ty łą[D]czysz w bos[G]kiej o[e]sobie\n[D]dwie natury [G]różne [G7]sobie.\n[a]Ty łą[D]czysz w bos[G]kiej o[e]sobie\n[D]dwie natury [C]różne [G]sobie.\n\n[G]O szczęśliwi pastuszkowie,\nktóż radość waszą wypowie!\n[a]Czego [D]Ojco[G]wie żą[e]dali,\n[D]wyście pierwsi [G]oglą[G7]dali.\n[a]Czego [D]Ojco[G]wie żą[e]dali,\n[D]wyście pierwsi [C]oglą[G]dali.", "src": true}, {"slug": "aniol-pasterzom-mowil", "title": "Anioł pasterzom mówił", "key": "D", "note": "Metrum 2/4", "text": "[D]Anioł [A]pasterzom [D]mó[A]wił[D]:\n[D]Chrystus [G]się wam [D]naro[E7]dzi[A]ł\nw [D]Betle[G]jem, [D]nie bardzo [G]pod[D]łym mie[A]ście,\n[D]naro[G]dził się w [D]ubó[A]stwie\n[D]Pan wszego [G]stwo[A]rze[D]nia.\n\n[D]Chcąc się [A]dowie[D]dzieć [A]te[D]go\n[D]posel[G]stwa [D]weso[E7]łe[A]go,\n[D]bieże[G]li [D]do Betle[G]jem [D]skwapli[A]wie,\n[D]znaleź[G]li [D]Dziecię w [A]żłobie,\n[D]Maryję z [G]Jó[A]ze[D]fem.\n\n[D]Taki [A]Pan [D]chwały [A]wiel[D]kiej\n[D]uniżył [G]się [D]Wy[E7]so[A]ki,\n[D]pała[G]cu [D]koszto[G]wne[D]go żad[A]nego\n[D]nie miał [G]zbudo[D]wane[A]go\n[D]Pan wszego [G]stwo[A]rze[D]nia!\n\n[D]O dziw[A]ne [D]naro[A]dze[D]nie,\n[D]nigdy [G]nie [D]wysło[E7]wio[A]ne!\n[D]Poczę[G]ła [D]Panna [G]Syna w [D]czysto[A]ści,\n[D]poro[G]dziła w [D]cało[A]ści\n[D]Panieństwa [G]swo[A]je[D]go.\n\n[D]Bogu [A]bądź cześć i [D]chwa[A]ła[D],\n[D]Która[G]byś nie [D]usta[E7]ła[A],\n[D]Jak [G]Ojcu, [D]tak[G] i [D]Jego [A]Synowi\n[D]I Świę[G]temu [D]Ducho[A]wi,\n[D]W Trójcy je[G]dy[A]ne[D]mu.", "src": true}, {"slug": "jezus-malusienki", "title": "Jezus malusieńki", "key": "G", "note": "", "text": "[G]Jezus malu[C]sieńki [D]leży wśród [G]stajenki,\n[G]Płacze z zimna, [C]nie dała Mu [D]Matula su[G]kienki.\n\n[G]Bo uboga [C]była, [D]rąbek z głowy [G]zdjęła,\n[G]W który Dziecię [C]owinąwszy, [D]siankiem Je o[G]kryła.\n\n[G]Nie ma kole[C]beczki [D]ani podu[G]szeczki,\n[G]We żłobie Mu [C]położyła [D]siana pod głó[G]weczki.", "src": true}, {"slug": "jezusa-narodzonego", "title": "Jezusa narodzonego", "key": "D", "note": "", "text": "[D]Jezusa na[G]rodzonego [A]wszyscy [A7]witaj[D]my,\n[D]Jemu po ko[G]lędzie dary [A]wzajem [A7]oddaj[D]my;\n{soc}\n[D]Oddajmy [G]wesoło, [A]skłaniajmy [D]swe czoło,\n[h]Skłaniajmy [e]swe czoło [A]Panu [A7]nasze[D]mu.\n{eoc}\n\n[D]Oddajmy za [G]złoto wiarę, [A]czyniąc [A7]wyzna[D]nie,\n[D]że to Bóg i [G]Człowiek prawy [A]leży [A7]na sia[D]nie;\n\n[D]Oddajmy też [G]za kadzidło [A]Panu [A7]nadzie[D]ję,\n[D]że Go będziem [G]widzieć w niebie, [A]mówiąc [A7]to śmia[D]le;\n\n[D]Oddajmy za [G]mirę miłość [A]na[A7]dów[D]ód tego,\n[D]że Go nad wszyst[G]ko kochamy, [A]z serca [A7]całe[D]go;\n\n[D]Przyjmij, Jezu, [G]na kolędę [A]te na[A7]sze da[D]ry,\n[D]przyjmij serca, [G]dusze nasze [A]za swe [A7]ofia[D]ry,\n{soc}\n[D]byśmy kiedyś [G]w niebie, [A]posiąść mogli [D]Ciebie,\n[h]posiąść [e]mogli Ciebie na [A]wieki [A7]wiek[D]ów.\n{eoc}", "src": true}, {"slug": "mizerna-cicha", "title": "Mizerna cicha", "key": "d", "note": "", "text": "[d]Mizerna, [C]cicha [F]stajenka [A]licha,\n[d]pełna nie[F]bieskiej [A]chwa[A7]ły:\n[d]oto le[C]żący [F]przed nami [A]śpiący\n[d]w promieniach [F]Jezus [d]mały.\n\n[d]Przed nami [C]anieli w [F]locie sta[A]nęli\n[d]i pochy[F]leni [A]klę[A7]czą,\n[d]z włosy zło[C]tymi, [F]skrzydły bia[A]łymi\n[d]pod malo[F]waną [d]tęczą.\n\n[d]Wielkie zdzi[C]wienie, [F]wszelkie stwo[A]rzenie,\n[d]cały świat [F]orzeźwio[A]n[A7]y,\n[d]mądrość mą[C]drości, [F]światłość świa[A]tłości,\n[d]Jezus [F]wciel[d]ony.\n\n[d]I oto [C]mnodzy, [F]ludzie u[A]bodzy\n[d]radzi o[F]glądać [A]Pa[A7]na.\n[d]Pełni na[C]tchnienia, [F]pewni zba[A]wienia,\n[d]upadli [F]na ko[d]lana.\n\n[d]Hej, ludzie [C]prości, [F]Bóg z nami [A]gości,\n[d]skończony [F]czas nie[A]do[A7]li.\n[d]On daje [C]Siebie, [F]chwała na [A]niebie,\n[d]Pokój ludziom [F]dobrej [d]woli.", "src": true}, {"slug": "a-wczora-z-wieczora", "title": "A wczora z wieczora", "key": "G", "note": "", "text": "[G]A wczora z wie[D]czora, [G]a wczora z wie[D]czora\n[G]z niebieskiego [C]dwora, [D]z niebieskiego [G]dwora,\n[G]przyszła nam no[D]wina, [G]przyszła nam no[D]wina:\n[G]Panna rodzi [C]Syna, [D]Panna rodzi [G]Syna.\n\n[G]Boga prawdzi[D]wego, [G]Boga prawdzi[D]wego,\n[G]nieogarnio[C]nego, [D]nieogarnio[G]nego.\n[G]Za wyrokiem [D]Boskim, [G]za wyrokiem [D]Boskim\n[G]w Betlejem ży[C]dowskim, [D]w Betlejem ży[G]dowskim.", "src": true}, {"slug": "w-zlobie-lezy", "title": "W żłobie leży", "key": "G", "note": "", "text": "[G]W żłobie leży, [D]któż pobieży\n[G]kolędować [D]Małemu,\n[G]Jezusowi [D]Chrystusowi,\n[G]dziś do [D]nas ze[G]słanemu?\n[C]Pastuszkowie, [G]przybywajcie,\n[D7]Jemu wdzięcznie [G]przygrywajcie,\n[C]Jako [D7]Panu na[G]szemu.\n\n[G]My zaś sami [D]z piosneczkami\n[G]za wami po[D]śpieszymy,\n[G]A tak tego [D]Maleńkiego\n[G]niech wszyscy [D]zoba[G]czymy:\n[C]Jak ubogo [G]narodzony,\n[D7]Płacze w stajni [G]położony,\n[C]Więc Go [D7]dziś ucie[G]szymy.", "src": true}, {"slug": "medrcy-swiata", "title": "Mędrcy świata", "key": "C", "note": "", "text": "[C]Mędrcy świata, [G]monarcho[C]wie,\n[C]gdzie spiesznie [G]dążyci[C]e?\n[C]Powiedzcież nam, [F]Trzej Kró[C]lowie,\n[G]chcecie widzieć [C]Dziecię?\n[F]Ono w żłobie [C]nie ma tronu\n[G]ani berła [C]dzierży,\n[F]a proroctwo [C]Jego zgonu\n[G]już się w świecie [C]szerzy.\n\n[C]Mędrcy świata, [G]złość okrut[C]na\n[C]Dziecię prze[G]śladuj[C]e,\n[C]wieść okropna, [F]wieść to smut[C]na:\n[G]Herod spisek [C]knuje.\n[F]Nic monarchów [C]nie odstrasza,\n[G]do Betlejem [C]spieszą,\n[F]gwiazda Zbawcę [C]im ogłasza,\n[G]nadzieją się [C]cieszą.", "src": true}, {"slug": "oj-maluski", "title": "Oj, maluśki", "key": "D", "note": "Pastorałka góralska – gwarą.", "text": "Oj Mal[D]uśki, maluśki, maluśki jako ręka[A]wicka,\nAlbo[A]li tyz jakoby, jakoby kawołecek [D]smycka.\n{soc}\n[D]Zagrajcie, śpiewajcie Mu, małe[A7]mu, małe[D]mu. (x2)\n{eoc}\n\nCy nie [D]lepiej Tobie by, Tobie by, siedzieć było [A]w niebie?\nWsak Twój [A]Tatuś kochany, kochany nie wyganiał [D]Ciebie.\n\nTam [D]wciurnaska wygoda, wygoda, a tu bieda [A]wsędzie,\nTa Ci [A]teraz dokuca, dokuca, ta i potem [D]będzie.\n\nTam Ty [D]miałeś pościółkę, pościółkę i miękkie pier[A]natki,\nTu na[A]to Twej nie stanie, nie stanie ubożuchnej [D]Matki.\n\nTam Ci [D]zawsze słuzyły, słuzyły prześlicne ja[A]nioły,\nA tu [A]lezys sam jeden, sam jeden, jako palec [D]goły.\n\nHej, co [D]się więc takiego, takiego Tobie, Panie, [A]stało,\nŻeć się [A]na ten kiepski świat, kiepski świat psychodzić ze[D]chciało?\n\nAlbo [D]się więc mój Panie, mój Panie wróć do Twej dzie[A]dziny,\nAlbo [A]zanieść się pozwól, się zanieść do mej chału[D]piny.\n\nBędzies [D]się tam miał z pysna, miał z pysna, jako miałeś [A]w niebie,\nMam ja [A]mleka słodkiego, słodkiego garnusek dla [D]Ciebie.", "src": true}, {"slug": "triumfy-krola-niebieskiego", "title": "Tryumfy Króla Niebieskiego", "key": "G", "note": "Ostatnie trzy wersy każdej zwrotki śpiewamy dwa razy.", "text": "[G]Tryumf[D7]y Kr[G]óla Niebiesk[D7]ieg[G]o\n[G]Zstąpił[D]y z [e]nieba wysok[D]ieg[G]o,\n[D]Pobudziły [A7]pasterz[D]ów, |\n[D]Dobytku swe[A7]go stróż[D]ów... |\n[D7]Śpiewani[G]em, [D7]śpiewani[a]em, [D]śpiewan[G]iem. |\n\n[G]Chwała [D7]bądź [G]Bogu w wysok[D7]ośc[G]i,\n[G]A ludzi[D]om [e]pokój na nisk[D]ośc[G]i:\n[D]Narodził się [A7]Zbawici[D]el, |\n[D]Dusz ludzkich [A7]Odkupici[D]el... |\n[D7]Na ziem[G]i, [D7]na ziem[a]i, [D]na ziem[G]i. |\n\n[G]Zrodzi[D7]ła [G]Maryja [D7]Dziewi[G]ca\n[G]Wieczneg[D]o [e]Boga bez rodz[D]ic[G]a:\n[D]By nas z piekła [A7]wybaw[D]ił, |\n[D]A w niebieskich [A7]postaw[D]ił... |\n[D7]Pałac[G]ach, [D7]pałac[a]ach, [D]pałac[G]ach. |\n\n[G]Paster[D7]ze w [G]podziwieniu [D7]stoj[G]ą,\n[G]Tryumf[D]u [e]przyczynę bad[D]aj[G]ą:\n[D]Co się nowe[A7]go dziej[D]e, |\n[D]Że tak światłość [A7]jaśniej[D]e... |\n[D7]Nie wiedz[G]ąc, [D7]nie wiedz[a]ąc, [D]nie wiedz[G]ąc. |\n\n[G]Że to [D7]Bóg, [G]gdy się dowiedz[D7]iel[G]i,\n[G]Swej trzod[D]y w [e]polu odbież[D]el[G]i,\n[D]Śpiesząc na przy[A7]witani[D]e, |\n[D]Do Betlejemskiej [A7]stajni[D]e... |\n[D7]Dzieciątk[G]a, [D7]Dzieciątk[a]a, [D]Dzieciątk[G]a. |\n\n[G]I któr[D7]e [G]mieli z sobą [D7]dar[G]y,\n[G]Dzieciątk[D]u [e]dają na ofi[D]ar[G]y:\n[D]„Przyjmij, o Na[A7]rodzon[D]y, |\n[D]Nas i dar przy[A7]niesion[D]y... |\n[D7]Z ochot[G]ą, [D7]z ochot[a]ą, [D]z ochot[G]ą”. |", "src": true}, {"slug": "z-narodzenia-pana", "title": "Z narodzenia Pana", "key": "D", "note": "", "text": "Z n[D]arodzen[G]ia [D]Pan[G]a [D]dzień dziś we[A7]soły[D].\nWyś[D]piewują [G]ch[D]wał[G]ę [D]Bogu żyw[A7]ioły[D].\nR[D]adość ludzi w[D]szędz[A7]ie słynie,\n[D]anioł budzi przy d[A7]olinie\n[D]pasterzów, [G]co [D]paś[G]li [D]pod borem [A7]woły[D].\n\nW[D]ypada w[G]śród n[D]oc[G]y [D]ogień z ob[A7]łoku[D],\nd[D]umają p[G]as[D]ter[G]ze w [D]takim wid[A7]oku[D].\nK[D]ażdy pyta: [A7]co się dzieje?\nC[D]zy nie świta? [A7]Czy nie dnieje?\n[D]Skąd tu łun[G]a b[D]ij[G]e, [D]tak miła [A7]oku[D]?!\n\nS[D]koro past[G]usz[D]ko[G]wie g[D]łos usły[A7]szel[D]i,\nz[D]araz do [G]Bet[D]lej[G]em [D]prosto bie[A7]żeli[D].\nT[D]am witali w [A7]żłobie Pana,\np[D]oklękali [A7]na kolana\n[D]i odda[G]li [D]dar[G]y, [D]co z sobą [A7]wzię[D]li.", "src": true}, {"slug": "ach-ubogi-zlobie", "title": "Ach, ubogi żłobie", "key": "C", "note": "Każdą zwrotkę śpiewamy dwa razy.", "text": "[C]Ach, ub[G]ogi żł[C]ob[G]ie, c[C]óż ja widz[F]ę w t[G]obie?\nDr[G]oższy widok, n[C]iż ma niebo, w m[G]aleńkiej os[C]obie. |\n\nZb[C]awici[G]elu dr[C]og[G]i, t[C]akżeś to [F]ub[G]ogi!\n[G]Opuściłeś śl[C]iczne niebo, [G]obrałeś barł[C]ogi. |\n\n[C]Czyżeś n[G]ie mógł s[C]ob[G]ie, w n[C]ajwiększej [F]ozd[G]obie\n[G]obrać pałac[C]u drogiego, n[G]ie w tym leżeć żł[C]obie? |\n\n[C]Gdy na św[G]iat przyb[C]yw[G]asz, grz[C]echy z nieg[F]o zm[G]ywasz;\n[G]A na zmycie t[C]ej sprosności g[G]orzkie łzy wyl[C]ewasz. |\n\n[C]Na twarz [G]upad[C]am[G]y, cz[C]ołem ud[F]erz[G]amy,\nw[G]itając Cię w t[C]ej stajence m[G]iędzy bydlęt[C]ami. |\n\n[C]Zmiłuj s[G]ię n[C]ad n[G]ami, [C]obmyj z grzech[F]ów łz[G]ami,\npr[G]zyjmij serca t[C]e skruszone, kt[G]óre Ci skł[C]adamy. |", "src": true}, {"slug": "hej-w-dzien-narodzenia", "title": "Hej, w dzień narodzenia", "key": "F", "note": "", "text": "[F]Hej, w dzień narodze[D7]nia [g]Syna jedy[C]ne[F]go,\nOjca przedwieczne[D7]go, [g]Boga prawdzi[C]we[F]go,\n[C7]Weso[F]ło śpiewajmy, [G7]chwałę [C]Bogu daj[C7]my.\n{soc}\n[F]Hej, kolę[g]da! [C]Ko-[C7]lę-[F]da!\n{eoc}\n\n[F]Panna porodzi[D7]ła [g]niebieskie Dzie[C]cią[F]tko,\nW żłobie położy[D7]ła [g]małe Pacho[C]lą[F]tko.\n[C7]Paste[F]rze śpiewają, [G7]na mul[C]tankach gra[C7]ją.\n\n[F]Skoro pastuszko[D7]wie [g]o tym usły[C]sze[F]li,\nZaraz do Betle[D7]jem [g]czym prędzej bie[C]że[F]li.\n[C7]Wita[F]ją Dzieciątko, [G7]małe [C]Pacholąt[C7]ko.\n\n[F]Kuba niebora[D7]czek [g]nierychło przy[C]bie[F]żał,\nśpieszno bardzo by[D7]ło, [g]wszystkiego od[C]bie[F]żał.\n[C7]Panu [F]nie miał co [G7]dać, [C]kazali mu śpie[C7]wać.\n\n[F]Dobył tak wdzięczne[D7]go [g]głosu bara[C]nie[F]go,\nże się Józef sta[D7]ry [g]przestraszył od [C]nie[F]go,\n[C7]już u[F]ciekać myśli, [G7]ale [C]drudzy przysz[C7]li.\n\n[F]Mówi mu Staru[D7]szek: [g]„nie śpiewaj tak [C]pię[F]knie,\nbo się głosu twe[D7]go [g]Dzieciątko prze[C]lęk[F]nie,\n[C7]lepiej [F]Mu zagrajcie, [G7]Panu [C]chwałę daj[C7]cie”.\n\n[F]I tak wszyscy spo[D7]łem [g]wokoło sta[C]nę[F]li,\nPanu maleńkie[D7]mu [g]wesoło krzyk[C]nę[F]li:\n[C7]„Witaj [F]nam, Dzieciątko, [G7]niebie[C]skie Paniąt[C7]ko”.", "src": true}, {"slug": "bracia-patrzcie-jeno", "title": "Bracia, patrzcie jeno", "key": "C", "note": "Słowa: Franciszek Karpiński", "text": "Bra[C]cia, pat[G7]rzcie jeno, [C]jak nie[C]bo gorej[G7]e![C]\nZna[C]ć, że coś [G7]dziwnego [C]w Betlej[C]em się [G7]dzieje.[C]\nRzu[D7]ćmy budy, wart[G]y, stada;[a]\nNi[D]echaj nim[D7]i Pan B[G]óg włada, [D7]a [a]my [G]do [C]Betlejem,\n[C]A my do Betlej[G]em, [C]do Be[F]tlej[G7]em.[C]\n\nPa[C]trzcie, jak [G7]tam gwiazda [C]światłem [C]swoim miga[G7],[C]\nP[C]ewnie dl[G7]a uczczenia [C]Pana s[C]wego śc[G7]iga.[C]\nKro[D7]kiem śmiałym i wes[G]ołym[a]\n[D]Śpieszmy [D7]i uderzmy [G]czołem [D7]przed [e]Pa[a]nem w [C]Betlejem,\n[C]Przed Panem w Betlej[G]em, [C]w Be[F]tlej[G7]em.[C]\n\nWsza[C]kże pow[G7]iedziałe[C]m, że cud[C]a ujrz[G7]ymy:[C]\nDz[C]iecię, Bog[G7]a świata, [C]w żłobie [C]zobaczym[G7]y.[C]\nP[D7]atrzcie, jak biednie o[G]kryte[a]\n[D]W żłobie [D7]Panię zna[G]komite [D7]w szo[a]pie [G]przy [C]Betlejem,\nW szo[C]pie przy Betlej[G]em, [C]przy Bet[C]leje[F]m.[G7] [C]\n\nO[C]bchodz[G7]ąc pamiątkę [C]odwied[C]zin pas[G7]terzy,[C]\nKa[C]żdy czci[G7]ciel Boga, [C]co w C[C]hrystusa wie[G7]rzy,[C]\nN[D7]iech się cieszy i [G]raduje,[a]\n[D]Że Zbawcę [D7]swego [G]znajduje [D7]w szo[a]pie [G]przy [C]Betlejem,\nW szo[C]pie przy Betlej[G]em, [C]przy Bet[C]leje[F]m.[G7] [C]", "src": true}, {"slug": "pasterze-mili", "title": "Pasterze mili", "key": "C", "note": "", "text": "P[C]asterze mi[F]li, c[G]oście widziel[C]i?\nW[G]idzieliśmy m[C]aleńkiego\nJ[G]ezusa nar[C]odzonego,\nS[G]yna Boże[C]go, S[F]yna B[G]oże[C]go.\n\nC[C]o za pałac [F]miał[G], gdzie gospo[C]dą stał?\nS[G]zopa bydłu p[C]rzyzwoita\ni [G]to jeszc[C]ze źle pokryta,\np[G]ałacem b[C]yła, [F]pałac[G]em [C]była.\n\nJ[C]akie łóżec[F]zko, [G]miał Paniątec[C]zko?\nM[G]armur twardy[C], żłób kamienny,\nn[G]a tym dep[C]ozyt zbawienny,\ns[G]poczywał [C]łożu[F], spo[G]czy[C]wał łożu.\n\nW [C]jakiej od[F]zieży [G]Pan nieba le[C]ży?\nZ[G]a purpurę, p[C]erły drogie,\nu[G]stroiła G[C]o w ubogie,\np[G]ieluszki [C]nędz[F]a, pi[G]elu[C]szki nędza.\n\nJ[C]akie kapel[F]e nuc[G]iły trele[C]?\nA[G]niołowie Mu [C]śpiewali,\nm[G]y na dudk[C]ach przygrywali,\ns[G]koczno w[C]esoło[F], sko[G]czn[C]o wesoło.\n\nC[C]óż więcej [F]było, [G]darować miło[C]?\nS[G]ercaśmy włas[C]ne oddali,\na [G]odchodzą[C]c poklękali,\nc[G]zołem Mu [C]bili[F], czo[G]łem [C]Mu bili.", "src": true}]</script>
+<script data-own>
+/* Shared by master.html and index.html (inlined by tools/build.py). Exposes window.W. */
+window.W = (() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function store(prefix) {
+  return {
+    get(k, d) { try { const v = localStorage.getItem(prefix + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(prefix + k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(prefix + k); } catch (e) {} },
+  };
+}
+
+/* ---------- ChordPro-ish text ---------- */
+function parse(text) {
+  const blocks = []; let cur = [], ref = false;
+  const flush = () => { if (cur.length) blocks.push({ ref, lines: cur }); cur = []; };
+  for (const raw of String(text || '').split('\n')) {
+    const l = raw.trimEnd();
+    if (/^\{soc\}$/i.test(l.trim())) { flush(); ref = true; continue; }
+    if (/^\{eoc\}$/i.test(l.trim())) { flush(); ref = false; continue; }
+    if (!l.trim()) { flush(); continue; }
+    const parts = l.split(/\[([^\]]*)\]/), segs = [];
+    if (parts[0]) segs.push(['', parts[0]]);
+    for (let i = 1; i < parts.length; i += 2) segs.push([parts[i], parts[i + 1] || '']);
+    cur.push(segs);
+  }
+  flush(); return blocks;
+}
+const PL = ['C','C#','D','D#','E','F','F#','G','G#','A','B','H'];
+const EN = ['C','C#','D','D#','E','F','F#','G','G#','A','Bb','B'];
+const SEMI = { C:0, D:2, E:4, F:5, G:7, A:9, B:10, H:11 };
+function chord(c, t, intl) {
+  return String(c).replace(/(^|[\s(\/])([A-Ha-h])(#|is|es)?/g, (m, pre, r, acc) => {
+    const minor = r === r.toLowerCase(); let n = SEMI[r.toUpperCase()];
+    if (acc === '#' || acc === 'is') n++; if (acc === 'es') n--;
+    n = ((n + t) % 12 + 12) % 12;
+    if (intl) return pre + EN[n] + (minor ? 'm' : '');
+    const nm = PL[n]; return pre + (minor ? nm.toLowerCase() : nm);
+  });
+}
+/* opts: {t: semitones, size: px, intl: bool, chords: bool (default true)} */
+function renderLyrics(el, text, opts) {
+  const o = Object.assign({ t: 0, size: 20, intl: false, chords: true }, opts);
+  el.style.setProperty('--fs', o.size + 'px');
+  el.innerHTML = parse(text).map(b => `<div class="st${b.ref ? ' ref' : ''}">` + b.lines.map(l => {
+    if (!o.chords) return `<div class="ln txt">${esc(l.map(g => g[1]).join('').replace(/\s+/g, ' ').trim() || ' ')}</div>`;
+    const has = l.some(g => g[0]);
+    return `<div class="ln${has ? '' : ' plain'}">` + l.map(g => `<span class="sg"><span class="ch">${esc(g[0] ? chord(g[0], o.t, o.intl) : '')}</span><span class="tx">${esc(g[1] || ' ')}</span></span>`).join('') + '</div>';
+  }).join('') + '</div>').join('');
+}
+
+/* ---------- sound ---------- */
+let ac = null;
+const sound = {
+  on: true,
+  unlock() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} },
+  tick(speed) {
+    if (!sound.on || !ac) return;
+    try { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = 1100 + Math.min(600, speed * 250); g.gain.setValueAtTime(.07, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + .05); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .06); } catch (e) {}
+  },
+  chime() {
+    if (!sound.on || !ac) return;
+    try { [784, 988, 1175, 1568].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; const t = ac.currentTime + i * .1; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .8); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .85); }); } catch (e) {}
+  },
+};
+
+/* ---------- wheel ----------
+   pool: [{n, title}] — n is the song's number in the songbook.
+   A spin is fully described by {pick, turns, jitter}, so every device that
+   gets the same parameters lands on the same slice. */
+const COLS = ['#d42638','#0f5a40','#f4c55b','#f7f1e3','#9b1528','#1e7a56'];
+const TXT = {'#d42638':'#fff','#0f5a40':'#fff','#f4c55b':'#3a2604','#f7f1e3':'#6e1420','#9b1528':'#fff','#1e7a56':'#fff'};
+const short = (t, n) => t.length > n ? t.slice(0, n - 1).trim() + '…' : t;
+const SPIN_MS = 10500, SETTLE_MS = 700, BLINK_MS = 1400;
+
+function makeWheel(canvas, pin, box) {
+  const ctx = canvas.getContext('2d');
+  const w = { angle: 0, pool: [], win: -1, glow: 0, spinning: false, size: 0, empty: 'Brak kolęd na kole' };
+  const colorAt = (i, N) => { let c = COLS[i % COLS.length]; if (i === N - 1 && N > 1 && c === COLS[0]) c = COLS[2]; return c; };
+  w.draw = () => {
+    const size = w.size; if (!size) return;
+    const p = w.pool, N = p.length, r = size / 2;
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    ctx.save(); ctx.translate(r, r);
+    const rim = ctx.createLinearGradient(-r, -r, r, r); rim.addColorStop(0, '#ffe29a'); rim.addColorStop(.5, '#d9a23a'); rim.addColorStop(1, '#fff0c0');
+    ctx.beginPath(); ctx.arc(0, 0, r - 2, 0, 7); ctx.fillStyle = rim; ctx.fill();
+    if (!N) {
+      ctx.beginPath(); ctx.arc(0, 0, r - 12, 0, 7); ctx.fillStyle = '#0f5a40'; ctx.fill();
+      ctx.restore(); ctx.fillStyle = '#fff'; ctx.font = '600 18px Outfit,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(w.empty, r, r * .55); return;
+    }
+    const seg = 2 * Math.PI / N;
+    ctx.rotate(w.angle);
+    const fsz = Math.max(10, Math.min(18, size / (N > 18 ? 42 : N > 10 ? 34 : 26)));
+    p.forEach((s, i) => {
+      const a = i * seg - Math.PI / 2, col = colorAt(i, N);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r - 12, a, a + seg); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+      if (i === w.win && w.glow > 0) { ctx.fillStyle = `rgba(255,255,255,${.45 * w.glow})`; ctx.fill(); }
+      ctx.strokeStyle = 'rgba(4,26,19,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.save(); ctx.rotate(a + seg / 2); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = TXT[col];
+      ctx.font = `600 ${fsz}px Outfit,sans-serif`;
+      ctx.fillText(`${short(s.title, N > 18 ? 20 : 26)}  ${s.n}`, r - 24, 0); ctx.restore();
+    });
+    const sh = ctx.createRadialGradient(0, 0, r * .2, 0, 0, r - 12); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(.85, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.25)');
+    ctx.beginPath(); ctx.arc(0, 0, r - 12, 0, 7); ctx.fillStyle = sh; ctx.fill();
+    ctx.restore();
+    for (let i = 0; i < 24; i++) { const a = i / 24 * 2 * Math.PI; ctx.beginPath(); ctx.arc(r + Math.cos(a) * (r - 6), r + Math.sin(a) * (r - 6), 2.6, 0, 7); ctx.fillStyle = i % 2 ? '#fffbe9' : '#d42638'; ctx.fill(); }
+  };
+  w.resize = () => { const b = canvas.parentElement.getBoundingClientRect(); if (!b.width) return; w.size = b.width; canvas.width = w.size * devicePixelRatio; canvas.height = w.size * devicePixelRatio; w.draw(); };
+  const ro = new ResizeObserver(w.resize); ro.observe(canvas.parentElement);
+  w.setPool = pool => { if (w.spinning) return; w.pool = pool; w.win = -1; w.glow = 0; w.draw(); };
+  w.params = N => ({ pick: Math.floor(Math.random() * N), turns: 9 + Math.floor(Math.random() * 3), jitter: Math.round((Math.random() - .5) * 50) / 100 });
+  const flap = speed => { pin.classList.add('flap'); setTimeout(() => pin.classList.remove('flap'), Math.max(30, Math.min(90, 40 / speed))); };
+  /* quintic ease-out over SPIN_MS (quick start, long slow crawl), small overshoot settling back, then the winner blinks */
+  w.spin = (pool, prm, onDone) => {
+    w.pool = pool; w.spinning = true; w.win = -1; w.glow = 0; box.classList.add('spinning');
+    const N = pool.length, seg = 2 * Math.PI / N, start = w.angle;
+    const base = -(prm.pick + .5) * seg + prm.jitter * seg;
+    let target = base + 2 * Math.PI * Math.ceil((start - base) / (2 * Math.PI));
+    target += 2 * Math.PI * prm.turns;
+    const over = seg * .12, t0 = performance.now();
+    let lastSeg = Math.floor(-start / seg), prevA = start, prevT = t0;
+    function f(now) {
+      const t = now - t0; let a;
+      if (t < SPIN_MS) { const k = t / SPIN_MS; a = start + (target + over - start) * (1 - Math.pow(1 - k, 5)); }
+      else { const k = Math.min(1, (t - SPIN_MS) / SETTLE_MS); a = target + over * (1 - (1 - Math.cos(Math.PI * k)) / 2); }
+      w.angle = a; w.draw();
+      const speed = Math.abs(a - prevA) / Math.max(1, now - prevT) * 16; prevA = a; prevT = now;
+      const sgi = Math.floor(-w.angle / seg); if (sgi !== lastSeg) { lastSeg = sgi; flap(speed); sound.tick(speed); }
+      if (t < SPIN_MS + SETTLE_MS) requestAnimationFrame(f); else blink();
+    }
+    function blink() {
+      w.angle %= 2 * Math.PI; w.win = prm.pick; sound.chime();
+      const b0 = performance.now();
+      (function g(now) { const t = now - b0; w.glow = .5 + .5 * Math.sin(t / 120); w.draw(); if (t < BLINK_MS) requestAnimationFrame(g); else { w.glow = 1; w.draw(); onDone && onDone(); } })(b0);
+    }
+    requestAnimationFrame(f);
+  };
+  w.finish = () => { w.spinning = false; w.win = -1; w.glow = 0; box.classList.remove('spinning'); w.draw(); };
+  return w;
+}
+
+/* ---------- snow + keep screen awake ---------- */
+function snow(canvas) {
+  const sx = canvas.getContext('2d'); let flakes = [];
+  const size = () => { canvas.width = innerWidth * devicePixelRatio; canvas.height = innerHeight * devicePixelRatio; const n = Math.round(innerWidth * innerHeight / 14000); flakes = Array.from({ length: n }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: .6 + Math.random() * 2.2, v: .25 + Math.random() * .6, d: Math.random() * 6 })); };
+  const frame = t => {
+    sx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); sx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const f of flakes) { f.y += f.v; f.x += Math.sin(t / 1600 + f.d) * .3; if (f.y > innerHeight + 4) { f.y = -4; f.x = Math.random() * innerWidth; } sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, 7); sx.fillStyle = `rgba(255,255,255,${.12 + f.r * .12})`; sx.fill(); }
+    requestAnimationFrame(frame);
+  };
+  addEventListener('resize', size); size(); requestAnimationFrame(frame);
+}
+function keepAwake() {
+  const req = async () => { try { if (navigator.wakeLock && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch (e) {} };
+  document.addEventListener('visibilitychange', req); req();
+}
+
+/* ---------- live session over MQTT ----------
+   Everyone in session 123 talks on topics under ROOT + '123/':
+     state  retained, from the master: {phase:'idle'|'spin'|'song', pool, song, by, spinId}
+     spin   from the master when a spin starts: {spinId, pool, prm, song, by}
+     req    from guests: {type:'hello'|'bye'|'spin', cid, name}
+   A public broker is used; there is no security, by design. */
+const params = new URLSearchParams(location.search);
+const BROKER = params.get('broker') || 'wss://broker.hivemq.com:8884/mqtt';
+const ROOT = 'wigilijne-spiewanie-2026/v1/';
+function sync({ sid, cid, will, subs, onMsg, onStatus }) {
+  if (!window.mqtt) { onStatus('off'); return null; }
+  const base = ROOT + sid + '/';
+  const opt = { clientId: 'ws26-' + cid + '-' + Math.random().toString(36).slice(2, 7), clean: true, reconnectPeriod: 2000, keepalive: 30, connectTimeout: 8000 };
+  if (will) opt.will = { topic: base + 'req', payload: JSON.stringify(will), qos: 0, retain: false };
+  const c = mqtt.connect(BROKER, opt);
+  onStatus('wait');
+  c.on('connect', () => { onStatus('on'); c.subscribe(subs.map(s => base + s), { qos: 1 }); api.onConnect && api.onConnect(); });
+  c.on('reconnect', () => onStatus('wait'));
+  c.on('offline', () => onStatus('off'));
+  c.on('error', () => onStatus('off'));
+  c.on('message', (topic, payload) => {
+    if (!payload || !payload.length) { onMsg(topic.slice(base.length), null); return; }
+    let m; try { m = JSON.parse(payload.toString()); } catch (e) { return; }
+    onMsg(topic.slice(base.length), m);
+  });
+  const api = {
+    pub(sub, obj, retain) { c.publish(base + sub, obj == null ? '' : JSON.stringify(obj), { qos: 1, retain: !!retain }); },
+    end() { try { c.end(true); } catch (e) {} },
+    onConnect: null,
+  };
+  return api;
+}
+const rid = () => Math.random().toString(36).slice(2, 10);
+
+return { $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, BROKER };
+})();
+
+</script>
+<script data-own>
+{
+const {$, esc} = W;
+// pristine copy of this document, used to write a new version when the page runs as a claude.ai artifact
+const TEMPLATE=document.documentElement.cloneNode(true);
+TEMPLATE.querySelectorAll('script:not([data-own]),style:not([data-own]),link:not([data-own]),iframe').forEach(e=>e.remove());
+TEMPLATE.removeAttribute('data-theme');
+
+const store=W.store('kolo-');
+const EMBED=JSON.parse($('songs-data').textContent);
+let SONGS=EMBED;
+const local=store.get('songs-local',null);
+if(local&&Array.isArray(local.songs))SONGS=local.songs;
+let sung=store.get('sung',[]).filter(s=>SONGS.some(x=>x.slug===s));
+let fs=store.get('fs',20), intl=store.get('intl',false);
+$('noRepeat').checked=store.get('noRepeat',true);
+$('sound').checked=store.get('sound',true);W.sound.on=$('sound').checked;
+const idx=s=>SONGS.findIndex(x=>x.slug===s);
+function banner(msg){$('banner').textContent=msg;$('banner').classList.toggle('on',!!msg)}
+const localNote='Śpiewnik zmieniony na tym urządzeniu. Zrób kopię: Śpiewnik → Eksportuj plik.';
+if(SONGS!==EMBED)banner(localNote);
+
+/* ---------- views ---------- */
+let cur=null,trans=0,editing=null;
+const VIEWS=['wheelView','listView','songView','editView'];
+function show(v){for(const s of VIEWS)$(s).classList.toggle('on',s===v);
+  $('nWheel').classList.toggle('cur',v==='wheelView');$('nList').classList.toggle('cur',v==='listView');scrollTo(0,0)}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h==='lista'){renderList();show('listView')}
+  else if(h==='nowa'){openEditor(null);show('editView')}
+  else if(h.startsWith('edycja-')&&idx(h.slice(7))>=0){openEditor(h.slice(7));show('editView')}
+  else if(idx(h)>=0){openSong(h);show('songView')}
+  else{show('wheelView');wheel.resize();refreshWheel();updateInfo();if(phase!=='spin')publish('idle')}
+}
+function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+function renderList(){
+  const n=SONGS.length;
+  $('lCount').textContent=`${n} ${n===1?'kolęda':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'kolędy':'kolęd'} z chwytami na gitarę. Czerwony numer to kolęda już zaśpiewana.`;
+  $('grid').innerHTML=SONGS.map((s,i)=>`<li class="${sung.includes(s.slug)?'done':''}"><a href="#${esc(s.slug)}"><span class="n">${i+1}</span><span>${esc(s.title)}</span><span class="k">${esc(s.key)}</span></a><button class="ed" data-ed="${esc(s.slug)}" aria-label="Edytuj: ${esc(s.title)}">Edytuj</button></li>`).join('');
+}
+$('grid').onclick=e=>{const b=e.target.closest('[data-ed]');if(b)go('edycja-'+b.dataset.ed)};
+$('addSong').onclick=()=>go('nowa');
+
+let liveSlug=null;
+function openSong(slug){
+  if(cur!==slug){cur=slug;trans=0}
+  const s=SONGS[idx(slug)];
+  $('sTitle').textContent=s.title;
+  $('sMeta').innerHTML=`Nr ${idx(slug)+1}`+(s.key?` · Tonacja: <b>${esc(W.chord(s.key,trans,intl))}</b>`:'')+(trans?` (przetransponowano o ${trans>0?'+':''}${trans})`:'')+(liveSlug===slug&&net==='on'?'<span class="live">na telefonach</span>':'');
+  $('tVal').textContent=trans?(trans>0?'+':'')+trans:'Tonacja';
+  $('sNote').hidden=!s.note;$('sNote').textContent=s.note||'';
+  $('nota').textContent=intl?'Am → a':'a → Am';
+  W.renderLyrics($('lyrics'),s.text,{t:trans,size:fs,intl});
+  $('sSrc').innerHTML=s.src?`Źródło opracowania: <a href="https://spiewnik.wywrota.pl/koledy/${esc(s.slug)}">spiewnik.wywrota.pl</a>`:'';
+  $('share').hidden=!client||liveSlug===slug;
+}
+$('back').onclick=()=>go('lista');
+$('again').onclick=()=>go('');
+$('editSong').onclick=()=>go('edycja-'+cur);
+$('share').onclick=()=>{liveSlug=cur;publish('song',{song:songMsg(SONGS[idx(cur)]),by:''});openSong(cur)};
+$('tUp').onclick=()=>{trans=trans>=11?0:trans+1;openSong(cur)};
+$('tDown').onclick=()=>{trans=trans<=-11?0:trans-1;openSong(cur)};
+$('fUp').onclick=()=>{fs=Math.min(40,fs+2);store.set('fs',fs);openSong(cur)};
+$('fDown').onclick=()=>{fs=Math.max(14,fs-2);store.set('fs',fs);openSong(cur)};
+$('nota').onclick=()=>{intl=!intl;store.set('intl',intl);openSong(cur)};
+
+/* ---------- editor ---------- */
+function openEditor(slug){
+  if(editing!==slug||!$('editView').classList.contains('on')){
+    editing=slug;const s=slug?SONGS[idx(slug)]:{title:'',key:'',note:'',text:''};
+    $('eTitle').value=s.title;$('eKey').value=s.key;$('eNote').value=s.note||'';$('eText').value=s.text;
+  }
+  $('eHead').textContent=slug?'Edytuj kolędę':'Nowa kolęda';
+  $('eDel').hidden=!slug;$('eErr').textContent='';
+  preview();
+}
+function preview(){
+  $('pTitle').textContent=$('eTitle').value||'Bez tytułu';
+  $('pMeta').textContent=$('eKey').value?'Tonacja: '+$('eKey').value:'';
+  W.renderLyrics($('pLyrics'),$('eText').value,{size:18});
+}
+['eTitle','eKey','eNote','eText'].forEach(i=>$(i).addEventListener('input',preview));
+function insertAt(txt,wrap){
+  const t=$('eText'),a=t.selectionStart,b=t.selectionEnd,v=t.value;
+  if(wrap){const sel=v.slice(a,b)||'';const ins='{soc}\n'+sel.replace(/^\n+|\n+$/g,'')+'\n{eoc}';t.value=v.slice(0,a)+ins+v.slice(b);t.selectionStart=t.selectionEnd=a+ins.length}
+  else{t.value=v.slice(0,a)+txt+v.slice(b);const p=txt==='[]'?a+1:a+txt.length;t.selectionStart=t.selectionEnd=p}
+  t.focus();preview();
+}
+document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>insertAt(b.dataset.ins));
+$('insRef').onclick=()=>insertAt('',true);
+$('eCancel').onclick=()=>go(editing||'lista');
+function slugify(t){
+  const m={ą:'a',ć:'c',ę:'e',ł:'l',ń:'n',ó:'o',ś:'s',ź:'z',ż:'z'};
+  let s=t.toLowerCase().replace(/[ąćęłńóśźż]/g,c=>m[c]).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'koleda';
+  if(/^(lista|nowa|edycja|settings|sidebar|customize|upgrade|downloads|comment)(-|$)/.test(s))s='k-'+s;
+  let o=s,n=2;while(SONGS.some(x=>x.slug===o&&x.slug!==editing))o=s+'-'+n++;return o;
+}
+$('eForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('eTitle').value.trim(),text=$('eText').value.replace(/\s+$/,'');
+  if(!title){$('eErr').textContent='Podaj tytuł.';return}
+  if(!text.trim()){$('eErr').textContent='Wpisz tekst kolędy.';return}
+  const next=SONGS.map(x=>({...x}));
+  let slug;
+  if(editing){const i=idx(editing);slug=editing;next[i]={...next[i],title,key:$('eKey').value.trim(),note:$('eNote').value.trim(),text}}
+  else{slug=slugify(title);next.push({slug,title,key:$('eKey').value.trim(),note:$('eNote').value.trim(),text,src:false})}
+  save(next,slug);
+});
+let confirmYes=null;
+function ask(msg,yes,yesLabel){$('cMsg').textContent=msg;$('cYes').textContent=yesLabel||'Tak';confirmYes=yes;$('confirm').classList.add('on');$('cYes').focus()}
+$('cNo').onclick=()=>$('confirm').classList.remove('on');
+$('cYes').onclick=()=>{$('confirm').classList.remove('on');confirmYes&&confirmYes()};
+$('eDel').onclick=()=>ask(`Usunąć „${SONGS[idx(editing)].title}” ze śpiewnika i z koła?`,()=>{const gone=editing;sung=sung.filter(s=>s!==gone);store.set('sung',sung);save(SONGS.filter(x=>x.slug!==gone),'lista')},'Usuń');
+
+/* songs are saved on this device; when the page runs as a claude.ai artifact it can also rewrite itself */
+let art=null;
+if(window.claude&&window.claude.use)window.claude.use('artifact').then(a=>{art=a}).catch(()=>{});
+async function save(next,dest){
+  $('eSave').disabled=true;$('eErr').textContent='Zapisuję…';
+  const applyLocal=()=>{SONGS=next;store.set('songs-local',{songs:next});banner(localNote);$('eSave').disabled=false;editing=null;go(dest)};
+  if(!art){applyLocal();return}
+  try{
+    const doc=TEMPLATE.cloneNode(true);
+    doc.querySelector('#songs-data').textContent=JSON.stringify(next).replace(/</g,'\\u003c');
+    store.del('songs-local');
+    history.replaceState(null,'',dest==='lista'||!dest?'#lista':'#'+dest);
+    await art.publish('<!DOCTYPE html>\n'+doc.outerHTML);
+    SONGS=next;editing=null;$('eSave').disabled=false;banner('');go(dest);
+  }catch(err){
+    const c=String(err&&(err.code||err.message||err));
+    if(/conflict/i.test(c)){$('eErr').textContent='Ktoś inny właśnie zmienił śpiewnik. Strona się odświeży – wprowadź zmianę jeszcze raz.';$('eSave').disabled=false;return}
+    applyLocal();
+  }
+}
+/* backup */
+$('exp').onclick=()=>{
+  const blob=new Blob([JSON.stringify(SONGS,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='spiewnik-wigilia.json';document.body.appendChild(a);a.click();a.remove();
+};
+$('imp').onclick=()=>$('impFile').click();
+$('impFile').onchange=async()=>{
+  const f=$('impFile').files[0];if(!f)return;
+  try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr)||!arr.every(s=>s&&s.slug&&s.title&&typeof s.text==='string'))throw 0;
+    ask(`Zastąpić śpiewnik ${arr.length} kolędami z pliku „${f.name}”?`,()=>{SONGS=arr;store.set('songs-local',{songs:arr});sung=sung.filter(s=>SONGS.some(x=>x.slug===s));store.set('sung',sung);banner(localNote);renderList();refreshWheel();publishState()},'Zastąp')}
+  catch(e){banner('Tego pliku nie da się wczytać – to nie jest eksport śpiewnika.')}
+  $('impFile').value='';
+};
+$('restore').onclick=()=>ask('Wrócić do oryginalnych 25 kolęd? Twoje zmiany w śpiewniku znikną z tego urządzenia.',()=>{store.del('songs-local');SONGS=EMBED;sung=sung.filter(s=>SONGS.some(x=>x.slug===s));store.set('sung',sung);banner('');renderList();refreshWheel();publishState()},'Przywróć');
+
+/* ---------- wheel ---------- */
+const wheel=W.makeWheel($('wheel'),$('pin'),$('wheelBox'));
+wheel.empty='Dodaj kolędy w śpiewniku';
+const poolSongs=()=>{const p=$('noRepeat').checked?SONGS.filter(s=>!sung.includes(s.slug)):SONGS.slice();return p.length?p:SONGS.slice()};
+const poolMsg=list=>list.map(s=>({n:SONGS.indexOf(s)+1,title:s.title}));
+const songMsg=s=>({n:SONGS.indexOf(s)+1,slug:s.slug,title:s.title,key:s.key,note:s.note||'',text:s.text});
+function refreshWheel(){if(!wheel.spinning)wheel.setPool(poolMsg(poolSongs()))}
+function updateInfo(){
+  const left=SONGS.filter(s=>!sung.includes(s.slug)).length;
+  $('count').innerHTML=$('noRepeat').checked?`Na kole zostało <b>${left===0?SONGS.length:left}</b> z ${SONGS.length} kolęd`:`Na kole: <b>${SONGS.length}</b> kolęd`;
+  $('sungList').innerHTML=sung.length?'Już zaśpiewane: '+sung.map(s=>`<span>${esc(SONGS[idx(s)].title)}</span>`).join(''):'';
+}
+function spin(by){
+  if(wheel.spinning||!SONGS.length)return;
+  if($('noRepeat').checked&&sung.length>=SONGS.length){sung=[];store.set('sung',sung)}
+  W.sound.unlock();
+  const list=poolSongs(),pool=poolMsg(list),prm=wheel.params(list.length),s=list[prm.pick];
+  const spinId=W.rid();by=by||'';
+  if(location.hash.slice(1))history.replaceState(null,'',location.pathname+location.search);
+  show('wheelView');wheel.resize();
+  $('spin').disabled=true;
+  if(client){client.pub('spin',{spinId,pool,prm,song:songMsg(s),by});setState('spin',{pool,song:null,by,spinId})}
+  wheel.spin(pool,prm,()=>done(s,by));
+}
+function done(s,by){
+  if(!sung.includes(s.slug)){sung.push(s.slug);store.set('sung',sung)}
+  liveSlug=s.slug;
+  setState('song',{song:songMsg(s),by});
+  $('rNo').textContent=SONGS.indexOf(s)+1;$('rTitle').textContent=s.title;$('rBy').textContent=by?`Kręciła/kręcił: ${by}`:'Otwieram śpiewnik…';
+  $('result').classList.add('on');
+  setTimeout(()=>{$('result').classList.remove('on');wheel.finish();$('spin').disabled=false;updateInfo();location.hash=s.slug},2400);
+}
+$('spin').onclick=()=>spin();$('hub').onclick=()=>spin();$('wheel').onclick=()=>spin();
+$('noRepeat').onchange=()=>{store.set('noRepeat',$('noRepeat').checked);refreshWheel();updateInfo();publishState()};
+$('sound').onchange=()=>{store.set('sound',$('sound').checked);W.sound.on=$('sound').checked};
+$('reset').onclick=()=>{sung=[];store.set('sung',sung);refreshWheel();updateInfo();publishState()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('wheelView').classList.contains('on')&&!/BUTTON|INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();spin()}});
+
+/* ---------- live session ---------- */
+let sid=String(store.get('sid',''));
+if(!/^\d{3}$/.test(sid)){sid=String(100+Math.floor(Math.random()*900));store.set('sid',sid)}
+let client=null,net='off',phase='idle',state={phase:'idle'};
+const guests={};
+function setNet(s){net=s;$('dot').className='dot '+s;$('netTxt').textContent=s==='on'?'Sesja na żywo – numer:':s==='wait'?'Łączenie…':'Brak połączenia – numer sesji:'}
+function setState(p,extra){phase=p;state=Object.assign({v:1,phase:p,pool:poolMsg(poolSongs()),song:null,by:'',spinId:null},extra||{});if(client)client.pub('state',state,true)}
+function publish(p,extra){setState(p,extra);if(p==='idle')liveSlug=null}
+function publishState(){if(phase==='spin')return;state.pool=poolMsg(poolSongs());if(client)client.pub('state',state,true)}
+function renderGuests(){
+  const names=Object.values(guests).map(g=>g.name);
+  $('guests').innerHTML=names.length?`Przy stole (${names.length}): <span class="chips">${names.map(n=>`<span>${esc(n)}</span>`).join('')}</span>`:'Nikt jeszcze nie dołączył.';
+}
+function connect(){
+  $('sidNum').textContent=sid;
+  if(client)client.end();
+  client=W.sync({sid,cid:'master',subs:['req'],onStatus:s=>{setNet(s);if(cur&&idx(cur)>=0)openSong(cur)},onMsg:(t,m)=>{
+    if(t!=='req'||!m||!m.cid)return;
+    const name=String(m.name||'Gość').slice(0,30);
+    if(m.type==='hello'||m.type==='spin')guests[m.cid]={name,seen:Date.now()};
+    if(m.type==='bye')delete guests[m.cid];
+    renderGuests();
+    if(m.type==='spin'&&phase==='idle'&&!wheel.spinning&&!$('editView').classList.contains('on'))spin(name);
+  }});
+  if(client)client.onConnect=()=>client.pub('state',state,true);
+  else $('netTxt').textContent='Tryb bez telefonów – numer:';
+}
+setInterval(()=>{const t=Date.now();let ch=false;for(const k in guests)if(t-guests[k].seen>70000){delete guests[k];ch=true}if(ch)renderGuests()},10000);
+$('newSess').onclick=()=>ask('Zacząć nową sesję? Goście będą musieli dołączyć ponownie z nowym numerem.',()=>{
+  if(client)client.pub('state',null,true);
+  sid=String(100+Math.floor(Math.random()*900));store.set('sid',sid);for(const k in guests)delete guests[k];renderGuests();connect();
+},'Nowa sesja');
+function joinUrl(){const u=new URL('index.html',location.href);u.search='';u.hash='';u.searchParams.set('s',sid);const b=new URLSearchParams(location.search).get('broker');if(b)u.searchParams.set('broker',b);return u.href}
+$('qrBtn').onclick=()=>{
+  const url=joinUrl();
+  if(window.qrcode){const q=qrcode(0,'M');q.addData(url);q.make();$('qrCode').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}
+  else $('qrCode').textContent='Brak generatora kodów QR.';
+  $('qrNum').textContent=sid;$('qrUrl').textContent=url;$('qr').classList.add('on');$('qrClose').focus();
+};
+$('qrClose').onclick=()=>$('qr').classList.remove('on');
+$('qr').onclick=e=>{if(e.target===$('qr'))$('qr').classList.remove('on')};
+
+W.snow($('snow'));W.keepAwake();
+addEventListener('hashchange',route);
+connect();updateInfo();route();
+if(document.fonts)document.fonts.ready.then(()=>wheel.draw());
+}
+</script>
+<script data-own type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

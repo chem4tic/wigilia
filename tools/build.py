@@ -1,6 +1,9 @@
-"""Build index.html from src/template.html and songs/*.cho.
+"""Build master.html (the host's iPad page) and index.html (the guests' phone page).
 
 Usage:  python3 tools/build.py
+
+src/common.css and src/common.js are inlined into both pages; the songs are
+inlined into master.html only (guests get each drawn song over the live session).
 
 Songs are taken in file-name order (01-..., 02-...), which is the order
 they get on the wheel and in the songbook. Each .cho file starts with
@@ -53,12 +56,18 @@ def main():
     if dupes:
         raise SystemExit(f'duplicate slugs: {", ".join(sorted(dupes))}')
     data = json.dumps(songs, ensure_ascii=False).replace('<', '\\u003c')
-    tpl = open(os.path.join(ROOT, 'src', 'template.html'), encoding='utf-8').read()
-    if tpl.count('__DATA__') != 1:
-        raise SystemExit('template must contain __DATA__ exactly once')
-    out = os.path.join(ROOT, 'index.html')
-    open(out, 'w', encoding='utf-8').write(tpl.replace('__DATA__', data))
-    print(f'{len(songs)} songs -> index.html')
+    src = lambda n: open(os.path.join(ROOT, 'src', n), encoding='utf-8').read()
+    css, js = src('common.css'), src('common.js')
+    for name, out, songs_in in (('master.html', 'master.html', True), ('client.html', 'index.html', False)):
+        tpl = src(name)
+        for mark in ('/*@COMMON_CSS@*/', '//@COMMON_JS@') + (('__DATA__',) if songs_in else ()):
+            if tpl.count(mark) != 1:
+                raise SystemExit(f'src/{name} must contain {mark} exactly once')
+        html = tpl.replace('/*@COMMON_CSS@*/', css).replace('//@COMMON_JS@', js)
+        if songs_in:
+            html = html.replace('__DATA__', data)
+        open(os.path.join(ROOT, out), 'w', encoding='utf-8').write(html)
+    print(f'{len(songs)} songs -> master.html; guest page -> index.html')
 
 
 if __name__ == '__main__':
