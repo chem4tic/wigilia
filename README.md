@@ -1,21 +1,34 @@
 # Wigilijne śpiewanie 2026
 
-A Christmas party game: guests pass an iPad around, spin a wheel to draw a Polish carol, and the page opens that carol's lyrics with guitar chords. It comes with a songbook of 25 traditional Polish carols, which can be edited, added to or trimmed in the app.
+A Christmas party game. The host's iPad shows a wheel; anyone can spin it, from the iPad or from their own phone, and every screen then shows the same Polish carol, with guitar chords for the host. The songbook holds 19 traditional carols and can be edited, added to or trimmed in the app.
 
-- **Live app:** https://claude.ai/artifact/UK3EwLmf4PJWb2bj9LpTiP (private to the owner until shared)
-- **Design document:** https://claude.ai/artifact/3kW5Tts25Bx8rEs3QQxELL (features, song sources, architecture, decisions, planned work)
+- **Site (once GitHub Pages is on):** https://chem4tic.github.io/wigilia/
+  - `master.html`: host page for the iPad (wheel, songbook, editor, session code and QR)
+  - `index.html`: guest page for phones (name + 3-digit session code, lyrics with an optional chords toggle)
+- **Design document:** https://claude.ai/artifact/3kW5Tts25Bx8rEs3QQxELL
+
+## How a session works
+
+1. Open `master.html` on the iPad. It shows a 3-digit session number and a "Kod QR do dołączenia" button.
+2. Guests scan the QR code (or open the site and type their name and the number).
+3. Anyone taps "Zakręć kołem": every device sees the same spin and lands on the same carol. Guests can spin only while the wheel is idle.
+4. On the iPad, "Następne losowanie" sends everyone back to the wheel.
+
+Sync goes through the public MQTT broker `broker.hivemq.com` over a secure WebSocket, so phones on mobile data work too. There is no security: anyone who knows the topic and the 3-digit number could join. Add `?broker=ws://host:port` to either page to use another broker (the QR code passes it on).
+
+Song edits made on the iPad are kept in that browser's local storage. Use "Eksportuj" in the songbook for a backup, or `tools/extract.py` to bring them into the repo.
 
 ## What is in this repo
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The built app: one self-contained page, open it in any browser |
-| `src/template.html` | The page source, with a `__DATA__` placeholder where the songs go |
-| `songs/NN-slug.cho` | One carol per file; `NN` sets its order on the wheel |
-| `tools/build.py` | Builds `index.html` from the template and the songs |
-| `tools/extract.py` | Pulls songs edited in the live app back into `songs/` |
-
-No dependencies beyond Python 3.
+| `master.html`, `index.html` | Built pages (commit them: Pages serves them as they are) |
+| `src/master.html`, `src/client.html` | Page sources |
+| `src/common.css`, `src/common.js` | Shared styles and code (wheel, lyrics, snow, sync), inlined by the build |
+| `lib/` | Vendored `mqtt.min.js` (5.10.1) and `qrcode.js` (qrcode-generator 1.4.4, MIT) |
+| `songs/NN-slug.cho` | One carol per file; `NN` sets its order (alphabetical) |
+| `tools/build.py` | Builds both pages from `src/` and `songs/` |
+| `tools/extract.py` | Pulls songs from an exported `.json` or a saved page back into `songs/` |
 
 ## Song file format
 
@@ -24,7 +37,7 @@ No dependencies beyond Python 3.
 {key: G}
 {slug: cicha-noc}
 {source: wywrota}
-{note: Ozdobniki septymowe można opuścić}
+{note: Optional note shown above the lyrics}
 
 [G]Cicha noc, święta noc,
 [D]Pokój [D7]niesie [G]ludziom [G7]wszem.
@@ -38,22 +51,14 @@ Refrain lines go between {soc} and {eoc}
 - Polish chord notation: lowercase is minor (`[a]` = A minor), `H` = B, `B` = B♭.
 - A blank line separates verses. A trailing `|` marks a line sung twice.
 - `slug` is ASCII letters, digits and hyphens; it is also the page's URL hash.
-- `source: wywrota` adds a link to the carol's page on spiewnik.wywrota.pl. `key` and `note` are optional.
 
 ## Workflow
 
 ```
-python3 tools/build.py          # songs/ + src/template.html -> index.html
-```
-
-Songs changed in the live app's editor are saved inside the live page, not here. To bring them in, save the live page's HTML and run:
-
-```
-python3 tools/extract.py live.html
-python3 tools/build.py
-git diff
+python3 tools/build.py          # songs/ + src/ -> master.html, index.html
+python3 tools/extract.py export.json && python3 tools/build.py   # bring app edits back
 ```
 
 ## Song sources
 
-Song selection and 16 of the arrangements come from [spiewnik.wywrota.pl/koledy](https://spiewnik.wywrota.pl/koledy) (the parts visible without an account). The other 9 were written from the standard traditional texts and need a play-through; the design document lists which. Only public-domain carols are included.
+All 19 texts and chords come from [spiewnik.wywrota.pl/koledy](https://spiewnik.wywrota.pl/koledy) (the parts visible without an account). Only public-domain texts are included. Four carols from the host's list are left out because their words or music are still under copyright: *Teraz śpij*, *O gwiazdo betlejemska*, *Dziś w stajence* and *Mędrcy świata*. They can be added on the iPad with "+ Dodaj kolędę"; those additions stay on the device and are not committed here.
