@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wigilijne śpiewanie 2026</title>
+<meta name="claude:search" content="A Christmas carol party game: spin a festive wheel that slowly winds down to draw a Polish carol, and the page opens its lyrics with guitar chords. Includes an editable songbook of traditional Polish carols (kolędy) where songs can be added, changed or removed, with chord transposition and adjustable text size. Works like a wheel of fortune plus a chord songbook, made for passing an iPad around.">
+<link data-own rel="preconnect" href="https://fonts.googleapis.com">
+<link data-own href="https://fonts.googleapis.com/css2?family=Merienda:wght@700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style data-own>
+:root{color-scheme:dark;--bg:#06231a;--bg2:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--ink:#f7f4ec;--mute:#a9c1b5;--red:#d42638;--gold:#f4c55b;--glass:rgba(10,45,34,.55)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+ background:radial-gradient(1200px 700px at 28% 38%,rgba(244,197,91,.16),transparent 60%),radial-gradient(900px 600px at 95% 0%,rgba(212,38,56,.20),transparent 60%),radial-gradient(900px 700px at 0% 100%,rgba(30,120,85,.35),transparent 60%),linear-gradient(160deg,#0a3326,#041a13);background-attachment:fixed}
+h1,h2{line-height:1.08;margin:0;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:999px;min-height:44px;padding:0 18px;background:var(--bg2);border:1px solid var(--line);transition:background .2s,transform .1s}
+button:hover{background:rgba(255,255,255,.12)}button:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+a{color:var(--gold)}
+.view{display:none;position:relative;z-index:1}.view.on{display:block}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<style data-own>
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;position:sticky;top:0;z-index:10;background:rgba(5,28,20,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header h1{font:700 clamp(18px,3vw,24px)/1.1 Merienda,Georgia,serif;color:var(--gold);margin-right:auto;display:flex;align-items:center;gap:10px}
+header h1 svg{width:26px;height:26px}
+nav{display:flex;gap:8px}
+nav button.cur{background:var(--gold);color:#2a1a02;border-color:var(--gold);font-weight:700}
+#banner{display:none;margin:12px auto 0;width:calc(100% - 32px);max-width:1208px;padding:10px 16px;border-radius:14px;background:rgba(212,38,56,.2);border:1px solid rgba(212,38,56,.5);font-size:15px;position:relative;z-index:1}
+#banner.on{display:block}
+</style>
+<header>
+  <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 7.3l5-.7z" fill="#f4c55b"/><path d="M11 17h2v5h-2z" fill="#f4c55b"/></svg>Wigilijne śpiewanie 2026</h1>
+  <nav>
+    <button id="nWheel" data-go="">Koło</button>
+    <button id="nList" data-go="lista">Śpiewnik</button>
+  </nav>
+</header>
+<div id="banner" role="status"></div>
+
+<style data-own>
+#wheelView{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+.stage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.wheelBox{position:relative;width:min(100%,76vh);aspect-ratio:1;margin:0 auto}
+.wheelBox::before{content:"";position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(circle,rgba(244,197,91,.35),transparent 65%);filter:blur(10px);opacity:.7;transition:opacity .4s}
+.wheelBox.spinning::before{opacity:1}
+#wheel{position:relative;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
+.pin{position:absolute;left:50%;top:-14px;width:46px;height:58px;margin-left:-23px;transform-origin:50% 28%;filter:drop-shadow(0 4px 6px #0009);z-index:2;transition:transform .07s}
+.pin.flap{transform:rotate(-22deg);transition:none}
+.hub{position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff5263,#b0182a);border:4px solid var(--gold);color:#fff;font:700 clamp(15px,2.6vw,23px)/1 Outfit,sans-serif;display:grid;place-items:center;box-shadow:0 6px 22px #000a,inset 0 2px 6px rgba(255,255,255,.35);min-height:0;padding:0;z-index:2}
+.hub:hover{background:radial-gradient(circle at 35% 30%,#ff6676,#c01d30)}
+.hub:active{transform:translate(-50%,-50%) scale(.96)}
+.side{padding:28px}
+.side h2{font-size:clamp(32px,4.5vw,50px);margin-bottom:10px}
+.side p{color:var(--mute);margin:0 0 20px;max-width:46ch}
+.big{background:linear-gradient(180deg,#e63345,#b81c2e);border:0;color:#fff;font-weight:700;font-size:20px;min-height:62px;padding:0 36px;box-shadow:0 10px 24px rgba(212,38,56,.4)}
+.big:hover{background:linear-gradient(180deg,#f04456,#c42234)}
+.big:disabled{opacity:.6;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.count{font-size:15px;color:var(--mute)}
+.count b{color:var(--gold);font-size:22px}
+label.tg{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute);min-height:44px}
+label.tg input{width:22px;height:22px;accent-color:var(--red)}
+.sung{margin-top:16px;font-size:14px;color:var(--mute)}
+.sung span{display:inline-block;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:4px 4px 0 0}
+</style>
+<section id="wheelView" class="view">
+  <div class="stage">
+    <div class="wheelBox" id="wheelBox">
+      <canvas id="wheel" aria-label="Koło losowania kolęd"></canvas>
+      <svg class="pin" id="pin" viewBox="0 0 46 58" aria-hidden="true"><path d="M23 56 L5 16 A18 18 0 1 1 41 16 Z" fill="#f4c55b" stroke="#8a6512" stroke-width="2"/><circle cx="23" cy="17" r="7" fill="#d42638"/><circle cx="21" cy="15" r="2" fill="#fff" opacity=".7"/></svg>
+      <button class="hub" id="hub" aria-label="Zakręć kołem">Kręć!</button>
+    </div>
+    <div class="side glass">
+      <h2>Kto teraz śpiewa?</h2>
+      <p>Weź iPada, zakręć kołem i śpiewaj kolędę, która wypadnie. Śpiewnik z chwytami otworzy się sam.</p>
+      <button class="big" id="spin">Zakręć kołem</button>
+      <div class="row"><div class="count" id="count"></div></div>
+      <label class="tg"><input type="checkbox" id="noRepeat" checked> Bez powtórzeń: zaśpiewane kolędy znikają z koła</label>
+      <label class="tg"><input type="checkbox" id="sound" checked> Dźwięk kręcenia</label>
+      <div class="row"><button id="reset">Przywróć wszystkie na koło</button></div>
+      <div class="sung" id="sungList"></div>
+    </div>
+  </div>
+</section>
+
+<style data-own>
+#result{position:fixed;inset:0;display:none;place-items:center;background:rgba(3,18,13,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:30;padding:20px;text-align:center}
+#result.on{display:grid}
+#result .card{background:linear-gradient(180deg,#e0303f,#a9172a);border:3px solid var(--gold);border-radius:28px;padding:32px 36px;max-width:580px;box-shadow:0 24px 70px #000b;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+#result small{display:block;font-size:16px;opacity:.9}
+#result h2{font-family:Merienda,Georgia,serif;font-size:clamp(30px,6vw,46px);margin:12px 0}
+#result p{margin:0;opacity:.85}
+@keyframes pop{from{transform:scale(.6) rotate(-4deg);opacity:0}}
+</style>
+<div id="result" role="dialog" aria-live="assertive"><div class="card"><small>Wylosowano kolędę nr <span id="rNo"></span></small><h2 id="rTitle"></h2><p>Otwieram śpiewnik…</p></div></div>
+
+<style data-own>
+#listView{max-width:1240px;margin:0 auto;padding:24px 16px 40px}
+.lhead{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:18px}
+.lhead div{margin-right:auto}
+#listView h2{font-size:clamp(32px,4vw,44px)}
+#listView p{color:var(--mute);margin:6px 0 0}
+.add{background:var(--gold);color:#2a1a02;border-color:var(--gold);font-weight:700}
+.add:hover{background:#ffd479}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;list-style:none;padding:0;margin:0}
+.grid li{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:16px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.grid li:hover{border-color:var(--gold)}
+.grid a{flex:1;display:flex;gap:12px;align-items:center;padding:12px 14px;color:var(--ink);text-decoration:none;min-height:58px}
+.grid .n{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-weight:700;color:var(--gold);font-size:15px}
+.grid .k{margin-left:auto;font-size:13px;color:var(--mute)}
+.grid .done .n{background:var(--red);color:#fff}
+.grid .ed{border:0;border-left:1px solid var(--line);border-radius:0 16px 16px 0;background:none;font-size:14px;color:var(--mute);padding:0 14px}
+.grid .ed:hover{color:var(--gold)}
+</style>
+<section id="listView" class="view">
+  <div class="lhead">
+    <div><h2>Śpiewnik</h2><p id="lCount"></p></div>
+    <button class="add" id="addSong">+ Dodaj kolędę</button>
+  </div>
+  <ul class="grid" id="grid"></ul>
+</section>
+
+<style data-own>
+#songView{max-width:900px;margin:0 auto;padding:18px 16px 60px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.tools .grp{display:flex;align-items:center;gap:2px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px}
+.tools .grp button{border:0;background:none;min-width:44px;padding:0 12px}
+.tools .grp span{font-size:14px;color:var(--mute);padding:0 6px;white-space:nowrap}
+.spinAgain{margin-left:auto;background:linear-gradient(180deg,#e63345,#b81c2e);border:0;font-weight:700;color:#fff}
+.sheet{padding:28px 30px}
+@media(max-width:600px){.sheet{padding:20px 16px}}
+#sTitle{font:700 clamp(32px,5vw,50px)/1.1 Merienda,Georgia,serif;color:var(--gold)}
+.meta{color:var(--mute);font-size:15px;margin:10px 0 22px}
+.meta b{color:var(--ink)}
+.note{background:rgba(244,197,91,.1);border-left:4px solid var(--gold);padding:8px 14px;border-radius:8px;margin:0 0 20px;font-size:15px}
+.lyrics{--fs:20px;font-size:var(--fs)}
+.st{margin:0 0 1.3em}
+.st.ref{border-left:4px solid var(--red);padding-left:14px}
+.st.ref::before{content:"Refren";display:block;font-size:13px;font-weight:700;color:#ff8b95;margin-bottom:2px}
+.ln{display:flex;flex-wrap:wrap;align-items:flex-end;line-height:1.25;margin-bottom:.35em}
+.sg{display:inline-flex;flex-direction:column;white-space:pre}
+.ch{color:var(--gold);font-weight:700;font-size:.82em;min-height:1.2em;padding-right:.45em}
+.ln.plain .ch{display:none}
+.src{margin-top:26px;font-size:14px;color:var(--mute)}
+</style>
+<section id="songView" class="view">
+  <div class="tools">
+    <button id="back">← Śpiewnik</button>
+    <div class="grp"><button id="tDown" aria-label="Transponuj w dół">−</button><span id="tVal">Tonacja</span><button id="tUp" aria-label="Transponuj w górę">+</button></div>
+    <div class="grp"><button id="fDown" aria-label="Mniejszy tekst">A−</button><button id="fUp" aria-label="Większy tekst">A+</button></div>
+    <div class="grp"><button id="nota">a → Am</button></div>
+    <button id="editSong">Edytuj</button>
+    <button class="spinAgain" id="again">Następne losowanie</button>
+  </div>
+  <div class="sheet glass">
+    <h2 id="sTitle"></h2>
+    <div class="meta" id="sMeta"></div>
+    <div class="note" id="sNote" hidden></div>
+    <div class="lyrics" id="lyrics"></div>
+    <p class="src" id="sSrc"></p>
+  </div>
+</section>
+
+<style data-own>
+#editView{max-width:1240px;margin:0 auto;padding:22px 16px 60px}
+#editView h2{font-size:clamp(28px,4vw,40px);margin-bottom:16px}
+.ed2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.ed2{grid-template-columns:minmax(0,1fr)}}
+.form{padding:22px;display:grid;gap:14px;align-content:start}
+.form label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+input[type=text],textarea{font:16px/1.5 Outfit,sans-serif;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+textarea{font-family:ui-monospace,Menlo,monospace;font-size:16px;min-height:420px;resize:vertical}
+.help{font-size:14px;color:var(--mute);background:rgba(255,255,255,.04);border-radius:12px;padding:10px 14px}
+.help code{color:var(--gold)}
+.ins{display:flex;gap:6px;flex-wrap:wrap}
+.ins button{min-height:40px;font-size:14px;padding:0 12px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.save{background:var(--gold);color:#2a1a02;border-color:var(--gold);font-weight:700}
+.del{margin-left:auto;color:#ff9aa4;border-color:rgba(255,120,130,.4)}
+.prev{padding:22px}
+.prev h3{margin:0 0 4px;font:700 26px/1.1 Merienda,Georgia,serif;color:var(--gold)}
+.prev .meta{margin:4px 0 14px}
+.err{color:#ff9aa4;font-size:14px;min-height:1em}
+</style>
+<section id="editView" class="view">
+  <h2 id="eHead">Edytuj kolędę</h2>
+  <div class="ed2">
+    <form class="form glass" id="eForm">
+      <div class="two">
+        <label>Tytuł<input type="text" id="eTitle" required autocomplete="off"></label>
+        <label>Tonacja<input type="text" id="eKey" placeholder="np. G albo a" autocomplete="off"></label>
+      </div>
+      <label>Uwaga (opcjonalnie)<input type="text" id="eNote" autocomplete="off" placeholder="np. Metrum 3/4"></label>
+      <label>Tekst z chwytami<textarea id="eText" spellcheck="false"></textarea></label>
+      <div class="ins">
+        <button type="button" data-ins="[]">Wstaw akord [ ]</button>
+        <button type="button" id="insRef">Oznacz refren</button>
+        <button type="button" data-ins="[G]">[G]</button>
+        <button type="button" data-ins="[C]">[C]</button>
+        <button type="button" data-ins="[D]">[D]</button>
+        <button type="button" data-ins="[a]">[a]</button>
+        <button type="button" data-ins="[e]">[e]</button>
+      </div>
+      <div class="help">Akord wpisz w nawiasach kwadratowych tuż przed sylabą, na którą wypada: <code>[G]Cicha noc, [D]święta noc</code>. Małe litery to akordy molowe (<code>[a]</code> = Am). Pusta linia oddziela zwrotki. Refren zaznacz i naciśnij „Oznacz refren” (dodaje <code>{soc}</code> i <code>{eoc}</code>).</div>
+      <div class="err" id="eErr"></div>
+      <div class="acts">
+        <button type="submit" class="save" id="eSave">Zapisz</button>
+        <button type="button" id="eCancel">Anuluj</button>
+        <button type="button" class="del" id="eDel">Usuń kolędę</button>
+      </div>
+    </form>
+    <div class="prev glass" aria-live="polite">
+      <div class="meta" style="margin:0 0 8px">Podgląd</div>
+      <h3 id="pTitle"></h3>
+      <div class="meta" id="pMeta"></div>
+      <div class="lyrics" id="pLyrics" style="--fs:18px"></div>
+    </div>
+  </div>
+</section>
+
+<style data-own>
+#confirm{position:fixed;inset:0;display:none;place-items:center;background:rgba(3,18,13,.78);z-index:40;padding:20px}
+#confirm.on{display:grid}
+#confirm .card{max-width:440px;padding:26px;text-align:center}
+#confirm p{margin:0 0 18px;font-size:18px}
+#confirm .acts{justify-content:center}
+.danger{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+</style>
+<div id="confirm" role="dialog" aria-modal="true"><div class="card glass"><p id="cMsg"></p><div class="acts"><button id="cNo">Anuluj</button><button class="danger" id="cYes">Usuń</button></div></div></div>
+
+<script data-own type="application/json" id="songs-data">__DATA__</script>
+<script data-own>
+{
+const $=id=>document.getElementById(id);
+// pristine copy of this document, used to write a new version when songs change
+const TEMPLATE=document.documentElement.cloneNode(true);
+TEMPLATE.querySelectorAll('script:not([data-own]),style:not([data-own]),link:not([data-own]),iframe').forEach(e=>e.remove());
+TEMPLATE.removeAttribute('data-theme');
+
+const store={get(k,d){try{const v=localStorage.getItem('kolo-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('kolo-'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('kolo-'+k)}catch(e){}}};
+const EMBED=JSON.parse($('songs-data').textContent);
+let SONGS=EMBED;
+const local=store.get('songs-local',null);
+if(local&&local.base===JSON.stringify(EMBED).length&&Array.isArray(local.songs))SONGS=local.songs; else store.del('songs-local');
+let sung=store.get('sung',[]).filter(s=>SONGS.some(x=>x.slug===s));
+let fs=store.get('fs',20), intl=store.get('intl',false);
+$('noRepeat').checked=store.get('noRepeat',true);
+$('sound').checked=store.get('sound',true);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const idx=s=>SONGS.findIndex(x=>x.slug===s);
+function banner(msg){$('banner').textContent=msg;$('banner').classList.toggle('on',!!msg)}
+if(SONGS!==EMBED)banner('Zmiany w śpiewniku są zapisane tylko na tym urządzeniu.');
+
+/* ---------- parsing & chords ---------- */
+function parse(text){
+  const blocks=[];let cur=[],ref=false;
+  const flush=()=>{if(cur.length)blocks.push({ref,lines:cur});cur=[]};
+  for(const raw of String(text).split('\n')){
+    const l=raw.trimEnd();
+    if(/^\{soc\}$/i.test(l.trim())){flush();ref=true;continue}
+    if(/^\{eoc\}$/i.test(l.trim())){flush();ref=false;continue}
+    if(!l.trim()){flush();continue}
+    const parts=l.split(/\[([^\]]*)\]/),segs=[];
+    if(parts[0])segs.push(['',parts[0]]);
+    for(let i=1;i<parts.length;i+=2)segs.push([parts[i],parts[i+1]||'']);
+    cur.push(segs);
+  }
+  flush();return blocks;
+}
+const PL=['C','C#','D','D#','E','F','F#','G','G#','A','B','H'];
+const EN=['C','C#','D','D#','E','F','F#','G','G#','A','Bb','B'];
+const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:10,H:11};
+function chord(c,t){
+  return String(c).replace(/(^|[\s(\/])([A-Ha-h])(#|is|es)?/g,(m,pre,r,acc)=>{
+    const minor=r===r.toLowerCase();let n=SEMI[r.toUpperCase()];
+    if(acc==='#'||acc==='is')n++;if(acc==='es')n--;
+    n=((n+t)%12+12)%12;
+    if(intl)return pre+EN[n]+(minor?'m':'');
+    const nm=PL[n];return pre+(minor?nm.toLowerCase():nm);
+  });
+}
+function renderLyrics(el,text,t,size){
+  el.style.setProperty('--fs',size+'px');
+  el.innerHTML=parse(text).map(b=>`<div class="st${b.ref?' ref':''}">`+b.lines.map(l=>{
+    const has=l.some(g=>g[0]);
+    return `<div class="ln${has?'':' plain'}">`+l.map(g=>`<span class="sg"><span class="ch">${esc(g[0]?chord(g[0],t):'')}</span><span class="tx">${esc(g[1]||' ')}</span></span>`).join('')+'</div>'}).join('')+'</div>').join('');
+}
+
+/* ---------- views ---------- */
+let cur=null,trans=0,editing=null;
+const VIEWS=['wheelView','listView','songView','editView'];
+function show(v){for(const s of VIEWS)$(s).classList.toggle('on',s===v);
+  $('nWheel').classList.toggle('cur',v==='wheelView');$('nList').classList.toggle('cur',v==='listView');scrollTo(0,0)}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h==='lista'){renderList();show('listView')}
+  else if(h==='nowa'){openEditor(null);show('editView')}
+  else if(h.startsWith('edycja-')&&idx(h.slice(7))>=0){openEditor(h.slice(7));show('editView')}
+  else if(idx(h)>=0){openSong(h);show('songView')}
+  else{show('wheelView');sizeWheel();updateInfo()}
+}
+function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+function renderList(){
+  $('lCount').textContent=`${SONGS.length} ${SONGS.length===1?'kolęda':SONGS.length%10>=2&&SONGS.length%10<=4&&(SONGS.length%100<10||SONGS.length%100>=20)?'kolędy':'kolęd'} z chwytami na gitarę. Czerwony numer to kolęda już zaśpiewana.`;
+  $('grid').innerHTML=SONGS.map((s,i)=>`<li class="${sung.includes(s.slug)?'done':''}"><a href="#${esc(s.slug)}"><span class="n">${i+1}</span><span>${esc(s.title)}</span><span class="k">${esc(s.key)}</span></a><button class="ed" data-ed="${esc(s.slug)}" aria-label="Edytuj: ${esc(s.title)}">Edytuj</button></li>`).join('');
+}
+$('grid').onclick=e=>{const b=e.target.closest('[data-ed]');if(b)go('edycja-'+b.dataset.ed)};
+$('addSong').onclick=()=>go('nowa');
+
+function openSong(slug){
+  if(cur!==slug){cur=slug;trans=0}
+  const s=SONGS[idx(slug)];
+  $('sTitle').textContent=s.title;
+  $('sMeta').innerHTML=`Nr ${idx(slug)+1}`+(s.key?` · Tonacja: <b>${esc(chord(s.key,trans))}</b>`:'')+(trans?` (przetransponowano o ${trans>0?'+':''}${trans})`:'');
+  $('tVal').textContent=trans?(trans>0?'+':'')+trans:'Tonacja';
+  $('sNote').hidden=!s.note;$('sNote').textContent=s.note||'';
+  $('nota').textContent=intl?'Am → a':'a → Am';
+  renderLyrics($('lyrics'),s.text,trans,fs);
+  $('sSrc').innerHTML=s.src?`Źródło opracowania: <a href="https://spiewnik.wywrota.pl/koledy/${esc(s.slug)}">spiewnik.wywrota.pl</a>`:'';
+}
+$('back').onclick=()=>go('lista');
+$('again').onclick=()=>go('');
+$('editSong').onclick=()=>go('edycja-'+cur);
+$('tUp').onclick=()=>{trans=trans>=11?0:trans+1;openSong(cur)};
+$('tDown').onclick=()=>{trans=trans<=-11?0:trans-1;openSong(cur)};
+$('fUp').onclick=()=>{fs=Math.min(40,fs+2);store.set('fs',fs);openSong(cur)};
+$('fDown').onclick=()=>{fs=Math.max(14,fs-2);store.set('fs',fs);openSong(cur)};
+$('nota').onclick=()=>{intl=!intl;store.set('intl',intl);openSong(cur)};
+
+/* ---------- editor ---------- */
+function openEditor(slug){
+  if(editing!==slug||!$('editView').classList.contains('on')){
+    editing=slug;const s=slug?SONGS[idx(slug)]:{title:'',key:'',note:'',text:''};
+    $('eTitle').value=s.title;$('eKey').value=s.key;$('eNote').value=s.note||'';$('eText').value=s.text;
+  }
+  $('eHead').textContent=slug?'Edytuj kolędę':'Nowa kolęda';
+  $('eDel').hidden=!slug;$('eErr').textContent='';
+  preview();
+}
+function preview(){
+  $('pTitle').textContent=$('eTitle').value||'Bez tytułu';
+  $('pMeta').textContent=$('eKey').value?'Tonacja: '+$('eKey').value:'';
+  renderLyrics($('pLyrics'),$('eText').value,0,18);
+}
+['eTitle','eKey','eNote','eText'].forEach(i=>$(i).addEventListener('input',preview));
+function insertAt(txt,wrap){
+  const t=$('eText'),a=t.selectionStart,b=t.selectionEnd,v=t.value;
+  if(wrap){const sel=v.slice(a,b)||'';const ins='{soc}\n'+sel.replace(/^\n+|\n+$/g,'')+'\n{eoc}';t.value=v.slice(0,a)+ins+v.slice(b);t.selectionStart=t.selectionEnd=a+ins.length}
+  else{t.value=v.slice(0,a)+txt+v.slice(b);const p=txt==='[]'?a+1:a+txt.length;t.selectionStart=t.selectionEnd=p}
+  t.focus();preview();
+}
+document.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>insertAt(b.dataset.ins));
+$('insRef').onclick=()=>insertAt('',true);
+$('eCancel').onclick=()=>go(editing||'lista');
+function slugify(t){
+  const m={ą:'a',ć:'c',ę:'e',ł:'l',ń:'n',ó:'o',ś:'s',ź:'z',ż:'z'};
+  let s=t.toLowerCase().replace(/[ąćęłńóśźż]/g,c=>m[c]).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'koleda';
+  if(/^(lista|nowa|edycja|settings|sidebar|customize|upgrade|downloads|comment)/.test(s))s='k-'+s;
+  let o=s,n=2;while(SONGS.some(x=>x.slug===o&&x.slug!==editing))o=s+'-'+n++;return o;
+}
+$('eForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('eTitle').value.trim(),text=$('eText').value.replace(/\s+$/,'');
+  if(!title){$('eErr').textContent='Podaj tytuł.';return}
+  if(!text.trim()){$('eErr').textContent='Wpisz tekst kolędy.';return}
+  const next=SONGS.map(x=>({...x}));
+  let slug;
+  if(editing){const i=idx(editing);slug=editing;next[i]={...next[i],title,key:$('eKey').value.trim(),note:$('eNote').value.trim(),text}}
+  else{slug=slugify(title);next.push({slug,title,key:$('eKey').value.trim(),note:$('eNote').value.trim(),text,src:false})}
+  save(next,slug);
+});
+$('eDel').onclick=()=>{$('cMsg').textContent=`Usunąć „${SONGS[idx(editing)].title}” ze śpiewnika i z koła?`;$('confirm').classList.add('on');$('cYes').focus()};
+$('cNo').onclick=()=>$('confirm').classList.remove('on');
+$('cYes').onclick=()=>{$('confirm').classList.remove('on');const next=SONGS.filter(x=>x.slug!==editing);sung=sung.filter(s=>s!==editing);store.set('sung',sung);save(next,'lista')};
+
+let art=null;
+if(window.claude&&window.claude.use)window.claude.use('artifact').then(a=>{art=a}).catch(()=>{});
+async function save(next,dest){
+  $('eSave').disabled=true;$('eErr').textContent='Zapisuję…';
+  const applyLocal=msg=>{SONGS=next;store.set('songs-local',{base:JSON.stringify(EMBED).length,songs:next});banner(msg);$('eSave').disabled=false;editing=null;go(dest)};
+  if(!art){applyLocal('Zmiany w śpiewniku są zapisane tylko na tym urządzeniu.');return}
+  try{
+    const doc=TEMPLATE.cloneNode(true);
+    doc.querySelector('#songs-data').textContent=JSON.stringify(next).replace(/</g,'\\u003c');
+    store.del('songs-local');
+    history.replaceState(null,'',dest==='lista'||!dest?'#lista':'#'+dest);
+    await art.publish('<!DOCTYPE html>\n'+doc.outerHTML);
+    SONGS=next;editing=null;$('eSave').disabled=false;banner('');go(dest);
+  }catch(err){
+    const c=String(err&&(err.code||err.message||err));
+    if(/conflict/i.test(c)){$('eErr').textContent='Ktoś inny właśnie zmienił śpiewnik. Strona się odświeży – wprowadź zmianę jeszcze raz.';$('eSave').disabled=false;return}
+    applyLocal('Nie masz uprawnień do zmiany wspólnego śpiewnika – zmiany zapisano tylko na tym urządzeniu.');
+  }
+}
+
+/* ---------- wheel ---------- */
+const cv=$('wheel'),ctx=cv.getContext('2d');
+const COLS=['#d42638','#0f5a40','#f4c55b','#f7f1e3','#9b1528','#1e7a56'];
+const TXT={'#d42638':'#fff','#0f5a40':'#fff','#f4c55b':'#3a2604','#f7f1e3':'#6e1420','#9b1528':'#fff','#1e7a56':'#fff'};
+let angle=0,spinning=false,size=0,win=-1,glow=0;
+const pool=()=>{const p=$('noRepeat').checked?SONGS.filter(s=>!sung.includes(s.slug)):SONGS.slice();return p.length?p:SONGS.slice()};
+const short=(t,n)=>t.length>n?t.slice(0,n-1).trim()+'…':t;
+function colorAt(i,N){let c=COLS[i%COLS.length];if(i===N-1&&N>1&&c===COLS[0])c=COLS[2];return c}
+function draw(){
+  if(!size)return;
+  const p=pool(),N=p.length,r=size/2;
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  ctx.clearRect(0,0,size,size);
+  if(!N){ctx.fillStyle='#fff';ctx.font='600 18px Outfit,sans-serif';ctx.textAlign='center';ctx.fillText('Dodaj kolędy w śpiewniku',r,r);return}
+  const seg=2*Math.PI/N;
+  ctx.save();ctx.translate(r,r);
+  const rim=ctx.createLinearGradient(-r,-r,r,r);rim.addColorStop(0,'#ffe29a');rim.addColorStop(.5,'#d9a23a');rim.addColorStop(1,'#fff0c0');
+  ctx.beginPath();ctx.arc(0,0,r-2,0,7);ctx.fillStyle=rim;ctx.fill();
+  ctx.rotate(angle);
+  const fsz=Math.max(10,Math.min(18,size/(N>18?42:N>10?34:26)));
+  p.forEach((s,i)=>{
+    const a=i*seg-Math.PI/2,col=colorAt(i,N);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r-12,a,a+seg);ctx.closePath();ctx.fillStyle=col;ctx.fill();
+    if(i===win&&glow>0){ctx.fillStyle=`rgba(255,255,255,${.45*glow})`;ctx.fill()}
+    ctx.strokeStyle='rgba(4,26,19,.6)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.save();ctx.rotate(a+seg/2);ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle=TXT[col];
+    ctx.font=`600 ${fsz}px Outfit,sans-serif`;
+    ctx.fillText(`${short(s.title,N>18?20:26)}  ${SONGS.indexOf(s)+1}`,r-24,0);ctx.restore();
+  });
+  const sh=ctx.createRadialGradient(0,0,r*.2,0,0,r-12);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(.85,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.25)');
+  ctx.beginPath();ctx.arc(0,0,r-12,0,7);ctx.fillStyle=sh;ctx.fill();
+  ctx.restore();
+  for(let i=0;i<24;i++){const a=i/24*2*Math.PI;ctx.beginPath();ctx.arc(r+Math.cos(a)*(r-6),r+Math.sin(a)*(r-6),2.6,0,7);ctx.fillStyle=i%2?'#fffbe9':'#d42638';ctx.fill()}
+}
+function sizeWheel(){const b=cv.parentElement.getBoundingClientRect();if(!b.width)return;size=b.width;cv.width=size*devicePixelRatio;cv.height=size*devicePixelRatio;draw()}
+const wro=new ResizeObserver(sizeWheel);wro.observe(cv.parentElement);
+
+function updateInfo(){
+  const left=SONGS.filter(s=>!sung.includes(s.slug)).length;
+  $('count').innerHTML=$('noRepeat').checked?`Na kole zostało <b>${left===0?SONGS.length:left}</b> z ${SONGS.length} kolęd`:`Na kole: <b>${SONGS.length}</b> kolęd`;
+  $('sungList').innerHTML=sung.length?'Już zaśpiewane: '+sung.map(s=>`<span>${esc(SONGS[idx(s)].title)}</span>`).join(''):'';
+}
+
+let ac=null;
+function tick(speed){
+  const pin=$('pin');pin.classList.add('flap');setTimeout(()=>pin.classList.remove('flap'),Math.max(30,Math.min(90,40/speed)));
+  if(!$('sound').checked||!ac)return;
+  try{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=1100+Math.min(600,speed*250);g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.05);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.06)}catch(e){}
+}
+function chime(){if(!$('sound').checked||!ac)return;try{[784,988,1175,1568].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;const t=ac.currentTime+i*.1;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.8);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.85)})}catch(e){}}
+
+/* spin: fast start, very long gentle slowdown, tiny overshoot and settle */
+function spin(){
+  if(spinning||!SONGS.length)return;
+  if($('noRepeat').checked&&sung.length>=SONGS.length){sung=[];store.set('sung',sung)}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  const p=pool(),N=p.length,seg=2*Math.PI/N;
+  const pick=Math.floor(Math.random()*N);
+  const jitter=(Math.random()-.5)*seg*.5;
+  const base=-(pick+.5)*seg+jitter,start=angle;
+  let target=base+2*Math.PI*Math.ceil((start-base)/(2*Math.PI));
+  target+=2*Math.PI*(9+Math.floor(Math.random()*3));
+  const over=seg*.12;
+  const reduce=false; // the spin is the game itself, so it always plays in full
+  const D1=reduce?300:10500,D2=reduce?0:700,t0=performance.now();
+  let lastSeg=Math.floor(-start/seg),prevA=start,prevT=t0;
+  spinning=true;win=-1;$('spin').disabled=true;$('wheelBox').classList.add('spinning');
+  function pos(t){
+    // quintic ease-out: quick start, then a long, gradual slowdown
+    const k=Math.min(1,t/D1);
+    const e=1-Math.pow(1-k,5);
+    return start+(target+over-start)*e;
+  }
+  function f(now){
+    const t=now-t0;let a;
+    if(t<D1)a=pos(t);
+    else{const k=Math.min(1,(t-D1)/Math.max(1,D2));a=target+over*(1-(1-Math.cos(Math.PI*k))/2)}
+    angle=a;draw();
+    const speed=Math.abs(a-prevA)/Math.max(1,now-prevT)*16;prevA=a;prevT=now;
+    const sgi=Math.floor(-angle/seg);if(sgi!==lastSeg){lastSeg=sgi;tick(speed)}
+    if(t<D1+D2)requestAnimationFrame(f);else celebrate(p,pick);
+  }
+  requestAnimationFrame(f);
+}
+function celebrate(p,pick){
+  angle%=2*Math.PI;win=pick;chime();
+  const t0=performance.now();
+  (function blink(now){const t=now-t0;glow=.5+.5*Math.sin(t/120);draw();if(t<1400)requestAnimationFrame(blink);else{glow=1;draw();done(p[pick])}})(t0);
+}
+function done(s){
+  if(!sung.includes(s.slug)){sung.push(s.slug);store.set('sung',sung)}
+  $('rNo').textContent=SONGS.indexOf(s)+1;$('rTitle').textContent=s.title;$('result').classList.add('on');
+  setTimeout(()=>{$('result').classList.remove('on');spinning=false;win=-1;glow=0;$('spin').disabled=false;$('wheelBox').classList.remove('spinning');draw();updateInfo();go(s.slug)},2400);
+}
+$('spin').onclick=spin;$('hub').onclick=spin;cv.onclick=spin;
+$('noRepeat').onchange=()=>{store.set('noRepeat',$('noRepeat').checked);draw();updateInfo()};
+$('sound').onchange=()=>store.set('sound',$('sound').checked);
+$('reset').onclick=()=>{sung=[];store.set('sung',sung);draw();updateInfo()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('wheelView').classList.contains('on')&&!/BUTTON|INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();spin()}});
+
+/* ---------- snow ---------- */
+const sc=$('snow'),sx=sc.getContext('2d');let flakes=[];
+function sSize(){sc.width=innerWidth*devicePixelRatio;sc.height=innerHeight*devicePixelRatio;const n=Math.round(innerWidth*innerHeight/14000);flakes=Array.from({length:n},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.6+Math.random()*2.2,v:.25+Math.random()*.6,d:Math.random()*6}))}
+function snow(t){
+  sx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);sx.clearRect(0,0,innerWidth,innerHeight);
+  for(const f of flakes){f.y+=f.v;f.x+=Math.sin(t/1600+f.d)*.3;if(f.y>innerHeight+4){f.y=-4;f.x=Math.random()*innerWidth}
+    sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fillStyle=`rgba(255,255,255,${.12+f.r*.12})`;sx.fill()}
+  requestAnimationFrame(snow);
+}
+addEventListener('resize',sSize);sSize();
+requestAnimationFrame(snow);
+
+async function wake(){try{if(navigator.wakeLock&&document.visibilityState==='visible')await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',wake);wake();
+
+addEventListener('hashchange',route);
+updateInfo();route();
+if(document.fonts)document.fonts.ready.then(draw);
+}
+</script>
+<script data-own type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
