@@ -72,7 +72,7 @@ const sound = {
 const COLS = ['#d42638','#0f5a40','#f4c55b','#f7f1e3','#9b1528','#1e7a56'];
 const TXT = {'#d42638':'#fff','#0f5a40':'#fff','#f4c55b':'#3a2604','#f7f1e3':'#6e1420','#9b1528':'#fff','#1e7a56':'#fff'};
 const short = (t, n) => t.length > n ? t.slice(0, n - 1).trim() + '…' : t;
-const SPIN_MS = 7000, SETTLE_MS = 600, BLINK_MS = 1200;
+const SPIN_MS = 6000, SETTLE_MS = 600, BLINK_MS = 1200;
 
 function makeWheel(canvas, pin, box) {
   const ctx = canvas.getContext('2d');
@@ -198,10 +198,16 @@ function sungHtml(list){
 function linkCard(url, host){
   return `<div class="linkcard"><p>Tekstu tej kolędy nie ma jeszcze w śpiewniku.</p>${url?`<a class="big" href="${esc(url)}" target="_blank" rel="noopener">Otwórz tekst i chwyty</a>`:''}${host?'<p class="hint">Żeby mieć go tutaj: Edytuj → wklej tekst z chwytami → Zapisz. Telefony dostaną go przy losowaniu.</p>':''}</div>`;
 }
-const RESULT_MS = 5000; /* how long the result card stays up; a tap closes it sooner */
+const RESULT_MS = 6000; /* how long the result card stays up; a tap closes it sooner */
 function holdResult(el, done) {
-  let t = null;
-  const close = () => { if (t === null) return; clearTimeout(t); t = null; el.onclick = null; el.classList.remove('on'); done(); };
+  const card = el.querySelector('.card') || el;
+  let cd = card.querySelector('.cd');
+  if (!cd) { cd = document.createElement('p'); cd.className = 'cd'; card.appendChild(cd); }
+  const end = Date.now() + RESULT_MS;
+  const tick = () => { const s = Math.max(1, Math.ceil((end - Date.now()) / 1000)); cd.innerHTML = `Otwieram za <b>${s}</b> s · dotknij, żeby od razu`; };
+  let t = null, iv = null;
+  const close = () => { if (t === null) return; clearTimeout(t); clearInterval(iv); t = null; el.onclick = null; el.classList.remove('on'); done(); };
+  tick(); iv = setInterval(tick, 200);
   el.classList.add('on'); t = setTimeout(close, RESULT_MS); el.onclick = close;
 }
 return { holdResult, $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, sungHtml, linkCard, BROKER };
