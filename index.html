@@ -85,8 +85,17 @@ nav button.cur{background:var(--gold);color:#2a1a02;border-color:var(--gold);fon
 
 body{padding-bottom:env(safe-area-inset-bottom)}
 header{padding-top:calc(12px + env(safe-area-inset-top))}
-.who{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px}
-.who button{min-height:36px;font-size:14px;padding:0 12px}
+.who{position:relative;margin-left:auto;flex:none}
+header{flex-wrap:nowrap}
+header h1{min-width:0}
+header h1 a{min-width:0}
+#whoBtn{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px 0 10px;font-size:15px;max-width:42vw}
+#whoBtn #whoName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#whoBtn::after{content:'▾';font-size:12px;opacity:.7}
+#whoMenu{position:absolute;right:0;top:calc(100% + 8px);min-width:200px;padding:12px;border-radius:16px;background:#0c2a20;border:1px solid var(--line);box-shadow:0 14px 40px #000a;z-index:20;text-align:left}
+#whoMenu[hidden]{display:none}
+#whoMenu p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+#whoMenu button{width:100%;min-height:42px;font-size:15px}
 main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
 .status{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:rgba(212,38,56,.2);border:1px solid rgba(212,38,56,.5);font-size:15px;display:none}
 .status.on{display:block}
@@ -96,7 +105,10 @@ main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
 <canvas id="snow" aria-hidden="true"></canvas>
 <header>
   <h1><a href="#" id="home" title="Wróć do koła"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 7.3l5-.7z" fill="#f4c55b"/><path d="M11 17h2v5h-2z" fill="#f4c55b"/></svg>Wigilia 2026</a></h1>
-  <div class="who" id="who" hidden><span class="dot" id="dot"></span><span id="whoTxt"></span><button id="leave">Zmień</button></div>
+  <div class="who" id="who" hidden>
+    <button id="whoBtn" aria-haspopup="true" aria-expanded="false"><span class="dot" id="dot"></span><span id="whoName"></span></button>
+    <div id="whoMenu" hidden><p id="whoTxt"></p><button id="leave">Wyjdź / zmień imię</button></div>
+  </div>
 </header>
 
 <main>
@@ -424,13 +436,17 @@ $('joinForm').addEventListener('submit', e => {
   W.sound.unlock();
   join();
 });
+const menu = open => { $('whoMenu').hidden = !open; $('whoBtn').setAttribute('aria-expanded', open); };
+$('whoBtn').onclick = e => { e.stopPropagation(); menu($('whoMenu').hidden); };
+document.addEventListener('click', e => { if (!$('who').contains(e.target)) menu(false); });
 $('leave').onclick = () => {
+  menu(false);
   if (client) { client.pub('req', { type: 'bye', cid }); client.end(); client = null; }
   clearInterval(helloT); clearTimeout(joinT); status(''); $('who').hidden = true; state = null; view('joinView');
 };
 
 function join() {
-  $('who').hidden = false; $('whoTxt').textContent = `${name} · sesja ${sid}`;
+  $('who').hidden = false; $('whoName').textContent = name; $('whoTxt').textContent = `Sesja ${sid}`;
   gotState = false; view('wheelView'); wheel.resize(); wheel.setPool([]); $('wMsg').textContent = 'Łączę z sesją…';
   if (client) client.end();
   client = W.sync({ sid, cid, subs: ['state', 'spin'], will: { type: 'bye', cid },
