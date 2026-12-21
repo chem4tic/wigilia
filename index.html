@@ -79,6 +79,8 @@ nav button.cur{background:var(--gold);color:#2a1a02;border-color:var(--gold);fon
 .linkcard p{margin:0 0 14px;color:var(--mute);font-size:16px}
 .linkcard a.big{display:inline-flex;border-radius:999px;padding:0 26px;font-size:18px;min-height:56px;white-space:nowrap;align-items:center;justify-content:center;text-decoration:none;color:#fff}
 .linkcard .hint{margin:16px 0 0;font-size:14px}
+#result .card{cursor:pointer}
+#result .card::after{content:'Dotknij, żeby otworzyć';display:block;margin-top:10px;font-size:13px;color:rgba(255,255,255,.75)}
 
 body{padding-bottom:env(safe-area-inset-bottom)}
 header{padding-top:calc(12px + env(safe-area-inset-top))}
@@ -247,7 +249,7 @@ const sound = {
 const COLS = ['#d42638','#0f5a40','#f4c55b','#f7f1e3','#9b1528','#1e7a56'];
 const TXT = {'#d42638':'#fff','#0f5a40':'#fff','#f4c55b':'#3a2604','#f7f1e3':'#6e1420','#9b1528':'#fff','#1e7a56':'#fff'};
 const short = (t, n) => t.length > n ? t.slice(0, n - 1).trim() + '…' : t;
-const SPIN_MS = 10500, SETTLE_MS = 700, BLINK_MS = 1400;
+const SPIN_MS = 7000, SETTLE_MS = 600, BLINK_MS = 1200;
 
 function makeWheel(canvas, pin, box) {
   const ctx = canvas.getContext('2d');
@@ -285,7 +287,7 @@ function makeWheel(canvas, pin, box) {
   w.resize = () => { const b = canvas.parentElement.getBoundingClientRect(); if (!b.width) return; w.size = b.width; canvas.width = w.size * devicePixelRatio; canvas.height = w.size * devicePixelRatio; w.draw(); };
   const ro = new ResizeObserver(w.resize); ro.observe(canvas.parentElement);
   w.setPool = pool => { if (w.spinning) return; w.pool = pool; w.win = -1; w.glow = 0; w.draw(); };
-  w.params = N => ({ pick: Math.floor(Math.random() * N), turns: 9 + Math.floor(Math.random() * 3), jitter: Math.round((Math.random() - .5) * 50) / 100 });
+  w.params = N => ({ pick: Math.floor(Math.random() * N), turns: 6 + Math.floor(Math.random() * 3), jitter: Math.round((Math.random() - .5) * 50) / 100 });
   const flap = speed => { pin.classList.add('flap'); setTimeout(() => pin.classList.remove('flap'), Math.max(30, Math.min(90, 40 / speed))); };
   /* quintic ease-out over SPIN_MS (quick start, long slow crawl), small overshoot settling back, then the winner blinks */
   w.spin = (pool, prm, onDone) => {
@@ -373,7 +375,13 @@ function sungHtml(list){
 function linkCard(url, host){
   return `<div class="linkcard"><p>Tekstu tej kolędy nie ma jeszcze w śpiewniku.</p>${url?`<a class="big" href="${esc(url)}" target="_blank" rel="noopener">Otwórz tekst i chwyty</a>`:''}${host?'<p class="hint">Żeby mieć go tutaj: Edytuj → wklej tekst z chwytami → Zapisz. Telefony dostaną go przy losowaniu.</p>':''}</div>`;
 }
-return { $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, sungHtml, linkCard, BROKER };
+const RESULT_MS = 5000; /* how long the result card stays up; a tap closes it sooner */
+function holdResult(el, done) {
+  let t = null;
+  const close = () => { if (t === null) return; clearTimeout(t); t = null; el.onclick = null; el.classList.remove('on'); done(); };
+  el.classList.add('on'); t = setTimeout(close, RESULT_MS); el.onclick = close;
+}
+return { holdResult, $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, sungHtml, linkCard, BROKER };
 })();
 
 </script>
@@ -457,12 +465,11 @@ function startSpin(m) {
   $('wMsg').textContent = `Kręci: ${m.by || 'Gospodarz'}`;
   wheel.spin(m.pool, m.prm, () => {
     $('rNo').textContent = m.song.n; $('rTitle').textContent = m.song.title; $('rBy').textContent = `Kręcił(a): ${m.by || 'Gospodarz'}`;
-    $('result').classList.add('on');
-    setTimeout(() => {
-      $('result').classList.remove('on'); wheel.finish(); anim = null;
+    W.holdResult($('result'), () => {
+      wheel.finish(); anim = null;
       if (state && state.phase !== 'song') state = { phase: 'song', song: m.song, by: m.by, pool: state.pool };
       apply();
-    }, 2400);
+    });
   });
 }
 function showSong(s, by) {

@@ -184,12 +184,11 @@ function startSpin(m) {
   $('wMsg').textContent = `Kręci: ${m.by || 'Gospodarz'}`;
   wheel.spin(m.pool, m.prm, () => {
     $('rNo').textContent = m.song.n; $('rTitle').textContent = m.song.title; $('rBy').textContent = `Kręcił(a): ${m.by || 'Gospodarz'}`;
-    $('result').classList.add('on');
-    setTimeout(() => {
-      $('result').classList.remove('on'); wheel.finish(); anim = null;
+    W.holdResult($('result'), () => {
+      wheel.finish(); anim = null;
       if (state && state.phase !== 'song') state = { phase: 'song', song: m.song, by: m.by, pool: state.pool };
       apply();
-    }, 2400);
+    });
   });
 }
 function showSong(s, by) {

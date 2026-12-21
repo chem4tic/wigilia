@@ -69,3 +69,5 @@ nav button.cur{background:var(--gold);color:#2a1a02;border-color:var(--gold);fon
 .linkcard p{margin:0 0 14px;color:var(--mute);font-size:16px}
 .linkcard a.big{display:inline-flex;border-radius:999px;padding:0 26px;font-size:18px;min-height:56px;white-space:nowrap;align-items:center;justify-content:center;text-decoration:none;color:#fff}
 .linkcard .hint{margin:16px 0 0;font-size:14px}
+#result .card{cursor:pointer}
+#result .card::after{content:'Dotknij, żeby otworzyć';display:block;margin-top:10px;font-size:13px;color:rgba(255,255,255,.75)}

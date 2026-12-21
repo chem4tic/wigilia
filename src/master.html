@@ -436,9 +436,8 @@ function done(s,by){
   liveSlug=s.slug;
   setState('song',{song:songMsg(s),by});
   $('rNo').textContent=SONGS.indexOf(s)+1;$('rTitle').textContent=s.title;$('rBy').textContent=`Kręcił(a): ${by}`;
-  $('result').classList.add('on');
   updateInfo();renderList();
-  setTimeout(()=>{$('result').classList.remove('on');wheel.finish();$('spin').disabled=false;updateInfo();location.hash=s.slug},2400);
+  W.holdResult($('result'),()=>{wheel.finish();$('spin').disabled=false;updateInfo();location.hash=s.slug});
 }
 $('spin').onclick=()=>spin();$('hub').onclick=()=>spin();$('wheel').onclick=()=>spin();
 $('noRepeat').onchange=()=>{store.set('noRepeat',$('noRepeat').checked);refreshWheel();updateInfo();publishState()};
