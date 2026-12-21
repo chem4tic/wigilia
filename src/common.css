@@ -56,3 +56,10 @@ nav button.cur{background:var(--gold);color:#2a1a02;border-color:var(--gold);fon
 .ln.txt{display:block;white-space:normal;line-height:1.4}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#888;vertical-align:middle;margin-right:6px}
 .dot.on{background:#4ade80;box-shadow:0 0 8px #4ade80}.dot.wait{background:var(--gold)}.dot.off{background:#f87171}
+.sung{margin-top:14px;font-size:14px;color:var(--mute)}
+.sung ol{margin:6px 0 0;padding:0;list-style:none;counter-reset:s}
+.sung li{counter-increment:s;display:flex;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}
+.sung li::before{content:counter(s);min-width:1.4em;text-align:right;color:var(--gold,#e8c36a);font-weight:600}
+.sung li b{color:var(--ink);font-weight:500}
+.sung li i{margin-left:auto;font-style:normal;white-space:nowrap;padding-left:10px}
+.chips span{display:inline-block;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:4px 4px 0 0}

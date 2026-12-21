@@ -66,6 +66,13 @@ nav button.cur{background:var(--gold);color:#2a1a02;border-color:var(--gold);fon
 .ln.txt{display:block;white-space:normal;line-height:1.4}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#888;vertical-align:middle;margin-right:6px}
 .dot.on{background:#4ade80;box-shadow:0 0 8px #4ade80}.dot.wait{background:var(--gold)}.dot.off{background:#f87171}
+.sung{margin-top:14px;font-size:14px;color:var(--mute)}
+.sung ol{margin:6px 0 0;padding:0;list-style:none;counter-reset:s}
+.sung li{counter-increment:s;display:flex;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}
+.sung li::before{content:counter(s);min-width:1.4em;text-align:right;color:var(--gold,#e8c36a);font-weight:600}
+.sung li b{color:var(--ink);font-weight:500}
+.sung li i{margin-left:auto;font-style:normal;white-space:nowrap;padding-left:10px}
+.chips span{display:inline-block;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:4px 4px 0 0}
 
 body{padding-bottom:env(safe-area-inset-bottom)}
 header{padding-top:calc(12px + env(safe-area-inset-top))}
@@ -115,6 +122,7 @@ main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
 #wheelView .under{text-align:center;margin-top:20px}
 #wheelView .big{width:min(100%,360px)}
 #wheelView .msg{color:var(--mute);margin:12px 0 0;min-height:1.5em}
+#wheelView .sung{text-align:left;max-width:440px;margin:14px auto 0}
 </style>
 <section id="wheelView" class="view">
   <div class="wheelBox" id="wheelBox">
@@ -125,6 +133,7 @@ main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
   <div class="under">
     <button class="big" id="spin">Zakręć kołem</button>
     <p class="msg" id="wMsg"></p>
+    <div class="sung" id="sungList"></div>
   </div>
 </section>
 
@@ -351,7 +360,11 @@ function sync({ sid, cid, will, subs, onMsg, onStatus }) {
 }
 const rid = () => Math.random().toString(36).slice(2, 10);
 
-return { $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, BROKER };
+function sungHtml(list){
+  if(!list||!list.length)return '';
+  return 'Już zaśpiewane:<ol>'+list.map(x=>`<li><b>${esc(x.title)}</b>${x.by?`<i>${esc(x.by)}</i>`:''}</li>`).join('')+'</ol>';
+}
+return { $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, sungHtml, BROKER };
 })();
 
 </script>
@@ -415,6 +428,7 @@ function apply() {
   if (state.phase === 'song' && state.song) showSong(state.song, state.by);
   else {
     wheel.setPool(state.pool || []);
+    $('sungList').innerHTML = W.sungHtml(state.sung);
     view('wheelView'); wheel.resize();
     $('spin').disabled = state.phase === 'spin';
     $('wMsg').textContent = state.phase === 'spin' ? 'Trwa losowanie…' : 'Zakręć albo poczekaj, aż ktoś zakręci.';
@@ -424,9 +438,9 @@ function startSpin(m) {
   if (anim) return;
   anim = m.spinId; song = m.song;
   view('wheelView'); wheel.resize(); $('spin').disabled = true;
-  $('wMsg').textContent = m.by ? `Kręci: ${m.by}` : 'Gospodarz kręci kołem…';
+  $('wMsg').textContent = `Kręci: ${m.by || 'Gospodarz'}`;
   wheel.spin(m.pool, m.prm, () => {
-    $('rNo').textContent = m.song.n; $('rTitle').textContent = m.song.title; $('rBy').textContent = m.by ? `Kręciła/kręcił: ${m.by}` : '';
+    $('rNo').textContent = m.song.n; $('rTitle').textContent = m.song.title; $('rBy').textContent = `Kręcił(a): ${m.by || 'Gospodarz'}`;
     $('result').classList.add('on');
     setTimeout(() => {
       $('result').classList.remove('on'); wheel.finish(); anim = null;

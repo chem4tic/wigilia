@@ -66,6 +66,13 @@ nav button.cur{background:var(--gold);color:#2a1a02;border-color:var(--gold);fon
 .ln.txt{display:block;white-space:normal;line-height:1.4}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#888;vertical-align:middle;margin-right:6px}
 .dot.on{background:#4ade80;box-shadow:0 0 8px #4ade80}.dot.wait{background:var(--gold)}.dot.off{background:#f87171}
+.sung{margin-top:14px;font-size:14px;color:var(--mute)}
+.sung ol{margin:6px 0 0;padding:0;list-style:none;counter-reset:s}
+.sung li{counter-increment:s;display:flex;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}
+.sung li::before{content:counter(s);min-width:1.4em;text-align:right;color:var(--gold,#e8c36a);font-weight:600}
+.sung li b{color:var(--ink);font-weight:500}
+.sung li i{margin-left:auto;font-style:normal;white-space:nowrap;padding-left:10px}
+.chips span{display:inline-block;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:4px 4px 0 0}
 
 #banner{display:none;margin:12px auto 0;width:calc(100% - 32px);max-width:1208px;padding:10px 16px;border-radius:14px;background:rgba(212,38,56,.2);border:1px solid rgba(212,38,56,.5);font-size:15px;position:relative;z-index:1}
 #banner.on{display:block}
@@ -93,10 +100,10 @@ nav button.cur{background:var(--gold);color:#2a1a02;border-color:var(--gold);fon
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .count{font-size:15px;color:var(--mute)}
 .count b{color:var(--gold);font-size:22px}
+label.who-in{display:block;font-size:15px;color:var(--mute);margin:4px 0 10px}
+label.who-in input{display:block;width:100%;margin-top:6px;font:inherit;font-size:17px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 label.tg{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute);min-height:44px}
 label.tg input{width:22px;height:22px;accent-color:var(--red)}
-.sung{margin-top:12px;font-size:14px;color:var(--mute)}
-.chips span{display:inline-block;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:4px 4px 0 0}
 .sess{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .sess .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .sess .num{font:700 40px/1 Outfit,sans-serif;color:var(--gold);letter-spacing:.06em}
@@ -115,12 +122,13 @@ label.tg input{width:22px;height:22px;accent-color:var(--red)}
     <div class="side glass">
       <h2>Kto teraz śpiewa?</h2>
       <p>Zakręć tutaj albo z telefonu. Wylosowana kolęda pojawi się u wszystkich.</p>
+      <label class="who-in">Kto kręci na iPadzie? <input id="hostName" maxlength="30" placeholder="Gospodarz" autocomplete="off"></label>
       <button class="big" id="spin">Zakręć kołem</button>
       <div class="row"><div class="count" id="count"></div></div>
       <label class="tg"><input type="checkbox" id="noRepeat" checked> Bez powtórzeń: zaśpiewane kolędy znikają z koła</label>
       <label class="tg"><input type="checkbox" id="sound" checked> Dźwięk kręcenia</label>
       <div class="row"><button id="reset">Przywróć wszystkie na koło</button></div>
-      <div class="sung chips" id="sungList"></div>
+      <div class="sung" id="sungList"></div>
       <div class="sess">
         <div class="top">
           <div><div class="lbl"><span class="dot" id="dot"></span><span id="netTxt">Łączenie…</span></div><div class="num" id="sidNum">---</div></div>
@@ -167,6 +175,7 @@ label.tg input{width:22px;height:22px;accent-color:var(--red)}
 .grid .n{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-weight:700;color:var(--gold);font-size:15px}
 .grid .k{margin-left:auto;font-size:13px;color:var(--mute)}
 .grid .done .n{background:var(--red);color:#fff}
+.grid .who{display:block;font-size:12px;color:var(--mute)}
 .grid .ed{border:0;border-left:1px solid var(--line);border-radius:0 16px 16px 0;background:none;font-size:14px;color:var(--mute);padding:0 14px}
 .grid .ed:hover{color:var(--gold)}
 .backup{margin-top:26px;font-size:14px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -485,7 +494,11 @@ function sync({ sid, cid, will, subs, onMsg, onStatus }) {
 }
 const rid = () => Math.random().toString(36).slice(2, 10);
 
-return { $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, BROKER };
+function sungHtml(list){
+  if(!list||!list.length)return '';
+  return 'Już zaśpiewane:<ol>'+list.map(x=>`<li><b>${esc(x.title)}</b>${x.by?`<i>${esc(x.by)}</i>`:''}</li>`).join('')+'</ol>';
+}
+return { $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, sungHtml, BROKER };
 })();
 
 </script>
@@ -502,7 +515,13 @@ const EMBED=JSON.parse($('songs-data').textContent);
 let SONGS=EMBED;
 const local=store.get('songs-local',null);
 if(local&&Array.isArray(local.songs))SONGS=local.songs;
-let sung=store.get('sung',[]).filter(s=>SONGS.some(x=>x.slug===s));
+let sung=store.get('sung',[]).map(x=>typeof x==='string'?{slug:x,by:''}:x).filter(x=>x&&SONGS.some(s=>s.slug===x.slug));
+const isSung=slug=>sung.some(x=>x.slug===slug);
+const sungBy=slug=>(sung.find(x=>x.slug===slug)||{}).by||'';
+const dropSung=keep=>{sung=sung.filter(x=>keep(x.slug));store.set('sung',sung)};
+$('hostName').value=store.get('host','');
+$('hostName').oninput=()=>store.set('host',$('hostName').value.trim());
+const hostName=()=>$('hostName').value.trim()||'Gospodarz';
 let fs=store.get('fs',20), intl=store.get('intl',false);
 $('noRepeat').checked=store.get('noRepeat',true);
 $('sound').checked=store.get('sound',true);W.sound.on=$('sound').checked;
@@ -530,7 +549,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.go
 function renderList(){
   const n=SONGS.length;
   $('lCount').textContent=`${n} ${n===1?'kolęda':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'kolędy':'kolęd'} z chwytami na gitarę. Czerwony numer to kolęda już zaśpiewana.`;
-  $('grid').innerHTML=SONGS.map((s,i)=>`<li class="${sung.includes(s.slug)?'done':''}"><a href="#${esc(s.slug)}"><span class="n">${i+1}</span><span>${esc(s.title)}</span><span class="k">${esc(s.key)}</span></a><button class="ed" data-ed="${esc(s.slug)}" aria-label="Edytuj: ${esc(s.title)}">Edytuj</button></li>`).join('');
+  $('grid').innerHTML=SONGS.map((s,i)=>`<li class="${isSung(s.slug)?'done':''}"><a href="#${esc(s.slug)}"><span class="n">${i+1}</span><span>${esc(s.title)}${isSung(s.slug)&&sungBy(s.slug)?`<span class="who">wylosował(a): ${esc(sungBy(s.slug))}</span>`:''}</span><span class="k">${esc(s.key)}</span></a><button class="ed" data-ed="${esc(s.slug)}" aria-label="Edytuj: ${esc(s.title)}">Edytuj</button></li>`).join('');
 }
 $('grid').onclick=e=>{const b=e.target.closest('[data-ed]');if(b)go('edycja-'+b.dataset.ed)};
 $('addSong').onclick=()=>go('nowa');
@@ -604,7 +623,7 @@ let confirmYes=null;
 function ask(msg,yes,yesLabel){$('cMsg').textContent=msg;$('cYes').textContent=yesLabel||'Tak';confirmYes=yes;$('confirm').classList.add('on');$('cYes').focus()}
 $('cNo').onclick=()=>$('confirm').classList.remove('on');
 $('cYes').onclick=()=>{$('confirm').classList.remove('on');confirmYes&&confirmYes()};
-$('eDel').onclick=()=>ask(`Usunąć „${SONGS[idx(editing)].title}” ze śpiewnika i z koła?`,()=>{const gone=editing;sung=sung.filter(s=>s!==gone);store.set('sung',sung);save(SONGS.filter(x=>x.slug!==gone),'lista')},'Usuń');
+$('eDel').onclick=()=>ask(`Usunąć „${SONGS[idx(editing)].title}” ze śpiewnika i z koła?`,()=>{const gone=editing;dropSung(s=>s!==gone);save(SONGS.filter(x=>x.slug!==gone),'lista')},'Usuń');
 
 /* songs are saved on this device; when the page runs as a claude.ai artifact it can also rewrite itself */
 let art=null;
@@ -635,30 +654,31 @@ $('imp').onclick=()=>$('impFile').click();
 $('impFile').onchange=async()=>{
   const f=$('impFile').files[0];if(!f)return;
   try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr)||!arr.every(s=>s&&s.slug&&s.title&&typeof s.text==='string'))throw 0;
-    ask(`Zastąpić śpiewnik ${arr.length} kolędami z pliku „${f.name}”?`,()=>{SONGS=arr;store.set('songs-local',{songs:arr});sung=sung.filter(s=>SONGS.some(x=>x.slug===s));store.set('sung',sung);banner(localNote);renderList();refreshWheel();publishState()},'Zastąp')}
+    ask(`Zastąpić śpiewnik ${arr.length} kolędami z pliku „${f.name}”?`,()=>{SONGS=arr;store.set('songs-local',{songs:arr});dropSung(s=>SONGS.some(x=>x.slug===s));banner(localNote);renderList();refreshWheel();publishState()},'Zastąp')}
   catch(e){banner('Tego pliku nie da się wczytać – to nie jest eksport śpiewnika.')}
   $('impFile').value='';
 };
-$('restore').onclick=()=>ask('Wrócić do oryginalnych 25 kolęd? Twoje zmiany w śpiewniku znikną z tego urządzenia.',()=>{store.del('songs-local');SONGS=EMBED;sung=sung.filter(s=>SONGS.some(x=>x.slug===s));store.set('sung',sung);banner('');renderList();refreshWheel();publishState()},'Przywróć');
+$('restore').onclick=()=>ask('Wrócić do oryginalnych 25 kolęd? Twoje zmiany w śpiewniku znikną z tego urządzenia.',()=>{store.del('songs-local');SONGS=EMBED;dropSung(s=>SONGS.some(x=>x.slug===s));banner('');renderList();refreshWheel();publishState()},'Przywróć');
 
 /* ---------- wheel ---------- */
 const wheel=W.makeWheel($('wheel'),$('pin'),$('wheelBox'));
 wheel.empty='Dodaj kolędy w śpiewniku';
-const poolSongs=()=>{const p=$('noRepeat').checked?SONGS.filter(s=>!sung.includes(s.slug)):SONGS.slice();return p.length?p:SONGS.slice()};
+const poolSongs=()=>{const p=$('noRepeat').checked?SONGS.filter(s=>!isSung(s.slug)):SONGS.slice();return p.length?p:SONGS.slice()};
 const poolMsg=list=>list.map(s=>({n:SONGS.indexOf(s)+1,title:s.title}));
+const sungMsg=()=>sung.filter(x=>idx(x.slug)>=0).map(x=>({title:SONGS[idx(x.slug)].title,by:x.by||''}));
 const songMsg=s=>({n:SONGS.indexOf(s)+1,slug:s.slug,title:s.title,key:s.key,note:s.note||'',text:s.text});
 function refreshWheel(){if(!wheel.spinning)wheel.setPool(poolMsg(poolSongs()))}
 function updateInfo(){
-  const left=SONGS.filter(s=>!sung.includes(s.slug)).length;
+  const left=SONGS.filter(s=>!isSung(s.slug)).length;
   $('count').innerHTML=$('noRepeat').checked?`Na kole zostało <b>${left===0?SONGS.length:left}</b> z ${SONGS.length} kolęd`:`Na kole: <b>${SONGS.length}</b> kolęd`;
-  $('sungList').innerHTML=sung.length?'Już zaśpiewane: '+sung.map(s=>`<span>${esc(SONGS[idx(s)].title)}</span>`).join(''):'';
+  $('sungList').innerHTML=W.sungHtml(sungMsg());
 }
 function spin(by){
   if(wheel.spinning||!SONGS.length)return;
   if($('noRepeat').checked&&sung.length>=SONGS.length){sung=[];store.set('sung',sung)}
   W.sound.unlock();
   const list=poolSongs(),pool=poolMsg(list),prm=wheel.params(list.length),s=list[prm.pick];
-  const spinId=W.rid();by=by||'';
+  const spinId=W.rid();by=by||hostName();
   if(location.hash.slice(1))history.replaceState(null,'',location.pathname+location.search);
   show('wheelView');wheel.resize();
   $('spin').disabled=true;
@@ -666,17 +686,18 @@ function spin(by){
   wheel.spin(pool,prm,()=>done(s,by));
 }
 function done(s,by){
-  if(!sung.includes(s.slug)){sung.push(s.slug);store.set('sung',sung)}
+  if(!isSung(s.slug)){sung.push({slug:s.slug,by});store.set('sung',sung)}
   liveSlug=s.slug;
   setState('song',{song:songMsg(s),by});
-  $('rNo').textContent=SONGS.indexOf(s)+1;$('rTitle').textContent=s.title;$('rBy').textContent=by?`Kręciła/kręcił: ${by}`:'Otwieram śpiewnik…';
+  $('rNo').textContent=SONGS.indexOf(s)+1;$('rTitle').textContent=s.title;$('rBy').textContent=`Kręcił(a): ${by}`;
   $('result').classList.add('on');
+  updateInfo();renderList();
   setTimeout(()=>{$('result').classList.remove('on');wheel.finish();$('spin').disabled=false;updateInfo();location.hash=s.slug},2400);
 }
 $('spin').onclick=()=>spin();$('hub').onclick=()=>spin();$('wheel').onclick=()=>spin();
 $('noRepeat').onchange=()=>{store.set('noRepeat',$('noRepeat').checked);refreshWheel();updateInfo();publishState()};
 $('sound').onchange=()=>{store.set('sound',$('sound').checked);W.sound.on=$('sound').checked};
-$('reset').onclick=()=>{sung=[];store.set('sung',sung);refreshWheel();updateInfo();publishState()};
+$('reset').onclick=()=>{sung=[];store.set('sung',sung);renderList();refreshWheel();updateInfo();publishState()};
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('wheelView').classList.contains('on')&&!/BUTTON|INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();spin()}});
 
 /* ---------- live session ---------- */
@@ -685,9 +706,9 @@ if(!/^\d{3}$/.test(sid)){sid=String(100+Math.floor(Math.random()*900));store.set
 let client=null,net='off',phase='idle',state={phase:'idle'};
 const guests={};
 function setNet(s){net=s;$('dot').className='dot '+s;$('netTxt').textContent=s==='on'?'Sesja na żywo – numer:':s==='wait'?'Łączenie…':'Brak połączenia – numer sesji:'}
-function setState(p,extra){phase=p;state=Object.assign({v:1,phase:p,pool:poolMsg(poolSongs()),song:null,by:'',spinId:null},extra||{});if(client)client.pub('state',state,true)}
+function setState(p,extra){phase=p;state=Object.assign({v:1,phase:p,pool:poolMsg(poolSongs()),sung:sungMsg(),song:null,by:'',spinId:null},extra||{});if(client)client.pub('state',state,true)}
 function publish(p,extra){setState(p,extra);if(p==='idle')liveSlug=null}
-function publishState(){if(phase==='spin')return;state.pool=poolMsg(poolSongs());if(client)client.pub('state',state,true)}
+function publishState(){if(phase==='spin')return;state.pool=poolMsg(poolSongs());state.sung=sungMsg();if(client)client.pub('state',state,true)}
 function renderGuests(){
   const names=Object.values(guests).map(g=>g.name);
   $('guests').innerHTML=names.length?`Przy stole (${names.length}): <span class="chips">${names.map(n=>`<span>${esc(n)}</span>`).join('')}</span>`:'Nikt jeszcze nie dołączył.';

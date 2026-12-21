@@ -191,5 +191,9 @@ function sync({ sid, cid, will, subs, onMsg, onStatus }) {
 }
 const rid = () => Math.random().toString(36).slice(2, 10);
 
-return { $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, BROKER };
+function sungHtml(list){
+  if(!list||!list.length)return '';
+  return 'Już zaśpiewane:<ol>'+list.map(x=>`<li><b>${esc(x.title)}</b>${x.by?`<i>${esc(x.by)}</i>`:''}</li>`).join('')+'</ol>';
+}
+return { $, esc, store, parse, chord, renderLyrics, sound, makeWheel, snow, keepAwake, sync, rid, sungHtml, BROKER };
 })();
