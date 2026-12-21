@@ -188,10 +188,10 @@ function startSpin(m) {
 function showSong(s, by) {
   song = s;
   $('sTitle').textContent = s.title;
-  $('sMeta').textContent = `Nr ${s.n}` + (showChords && s.key ? ` · Tonacja: ${s.key}` : '') + (by ? ` · wylosował(a): ${by}` : '');
+  $('sMeta').textContent = `Nr ${s.n}` + (showChords && s.key ? ` · Tonacja: ${W.chord(s.key, s.t || 0, false)}` : '') + (by ? ` · wylosował(a): ${by}` : '');
   $('sNote').hidden = !(showChords && s.note); $('sNote').textContent = s.note || '';
   $('chords').classList.toggle('on', showChords); $('chords').textContent = showChords ? 'Ukryj chwyty' : 'Pokaż chwyty';
-  if ((s.text || '').trim()) W.renderLyrics($('lyrics'), s.text, { size: fs, chords: showChords });
+  if ((s.text || '').trim()) W.renderLyrics($('lyrics'), s.text, { t: s.t || 0, size: fs, chords: showChords });
   else $('lyrics').innerHTML = W.linkCard(s.url, false);
   if (!$('songView').classList.contains('on')) { view('songView'); scrollTo(0, 0); }
 }

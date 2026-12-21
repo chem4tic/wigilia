@@ -16,6 +16,8 @@ A Christmas party game. The host's iPad shows a wheel; anyone can spin it, from 
 
 Sync goes through the public MQTT broker `broker.hivemq.com` over a secure WebSocket, so phones on mobile data work too. There is no security: anyone who knows the topic and the 3-digit number could join. Add `?broker=ws://host:port` to either page to use another broker (the QR code passes it on).
 
+Each carol opens in the key you last set for it on the iPad (Tonacja −/+), marked ★ in the songbook; phones get the chords in that key. To make a preferred key permanent in the repo, add `{transpose: N}` (semitones) to the song file, or export from the iPad and run `tools/extract.py`.
+
 Song edits made on the iPad are kept in that browser's local storage. Use "Eksportuj" in the songbook for a backup, or `tools/extract.py` to bring them into the repo.
 
 ## What is in this repo

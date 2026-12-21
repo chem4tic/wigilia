@@ -40,6 +40,8 @@ def main():
         lines.append(f"{{slug: {s['slug']}}}")
         if s.get('src'):
             lines.append('{source: wywrota}')
+        if s.get('t'):
+            lines.append(f"{{transpose: {s['t']}}}")
         if s.get('url'):
             lines.append(f"{{url: {s['url']}}}")
         if s.get('note'):

@@ -268,6 +268,9 @@ if(SONGS!==EMBED)banner(localNote);
 
 /* ---------- views ---------- */
 let cur=null,trans=0,editing=null;
+let myKeys=store.get('keys',{});
+const keyOf=s=>s.slug in myKeys?myKeys[s.slug]:(s.t|0);
+function setMyKey(slug,t){if(t===((SONGS[idx(slug)]||{}).t|0))delete myKeys[slug];else myKeys[slug]=t;store.set('keys',myKeys)}
 const VIEWS=['wheelView','listView','songView','editView'];
 function show(v){for(const s of VIEWS)$(s).classList.toggle('on',s===v);
   $('nWheel').classList.toggle('cur',v==='wheelView');$('nList').classList.toggle('cur',v==='listView');scrollTo(0,0)}
@@ -285,17 +288,17 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.go
 function renderList(){
   const n=SONGS.length;
   $('lCount').textContent=`${n} ${n===1?'kolęda':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'kolędy':'kolęd'} z chwytami na gitarę. Czerwony numer to kolęda już zaśpiewana.`;
-  $('grid').innerHTML=SONGS.map((s,i)=>`<li class="${isSung(s.slug)?'done':''}"><a href="#${esc(s.slug)}"><span class="n">${i+1}</span><span>${esc(s.title)}${isSung(s.slug)&&sungBy(s.slug)?`<span class="who">wylosował(a): ${esc(sungBy(s.slug))}</span>`:''}</span><span class="k">${esc(s.key)}</span></a><button class="ed" data-ed="${esc(s.slug)}" aria-label="Edytuj: ${esc(s.title)}">Edytuj</button></li>`).join('');
+  $('grid').innerHTML=SONGS.map((s,i)=>`<li class="${isSung(s.slug)?'done':''}"><a href="#${esc(s.slug)}"><span class="n">${i+1}</span><span>${esc(s.title)}${isSung(s.slug)&&sungBy(s.slug)?`<span class="who">wylosował(a): ${esc(sungBy(s.slug))}</span>`:''}</span><span class="k">${esc(s.key?W.chord(s.key,keyOf(s),intl):'')}${keyOf(s)&&s.key?' ★':''}</span></a><button class="ed" data-ed="${esc(s.slug)}" aria-label="Edytuj: ${esc(s.title)}">Edytuj</button></li>`).join('');
 }
 $('grid').onclick=e=>{const b=e.target.closest('[data-ed]');if(b)go('edycja-'+b.dataset.ed)};
 $('addSong').onclick=()=>go('nowa');
 
 let liveSlug=null;
 function openSong(slug){
-  if(cur!==slug){cur=slug;trans=0}
+  if(cur!==slug){cur=slug;trans=keyOf(SONGS[idx(slug)])}
   const s=SONGS[idx(slug)];
   $('sTitle').textContent=s.title;
-  $('sMeta').innerHTML=`Nr ${idx(slug)+1}`+(s.key?` · Tonacja: <b>${esc(W.chord(s.key,trans,intl))}</b>`:'')+(trans?` (przetransponowano o ${trans>0?'+':''}${trans})`:'')+(liveSlug===slug&&net==='on'?'<span class="live">na telefonach</span>':'');
+  $('sMeta').innerHTML=`Nr ${idx(slug)+1}`+(s.key?` · Tonacja: <b>${esc(W.chord(s.key,trans,intl))}</b>`:'')+(trans?` (oryginał ${esc(s.key)}, zapamiętane)`:'')+(liveSlug===slug&&net==='on'?'<span class="live">na telefonach</span>':'');
   $('tVal').textContent=trans?(trans>0?'+':'')+trans:'Tonacja';
   $('sNote').hidden=!s.note;$('sNote').textContent=s.note||'';
   $('nota').textContent=intl?'Am → a':'a → Am';
@@ -307,8 +310,9 @@ $('back').onclick=()=>go('lista');
 $('again').onclick=()=>go('');
 $('editSong').onclick=()=>go('edycja-'+cur);
 $('share').onclick=()=>{liveSlug=cur;publish('song',{song:songMsg(SONGS[idx(cur)]),by:''});openSong(cur)};
-$('tUp').onclick=()=>{trans=trans>=11?0:trans+1;openSong(cur)};
-$('tDown').onclick=()=>{trans=trans<=-11?0:trans-1;openSong(cur)};
+const wrapT=t=>((t+17)%12+12)%12-5; /* keep within -5..+6 */
+$('tUp').onclick=()=>{trans=wrapT(trans+1);setMyKey(cur,trans);openSong(cur);if(liveSlug===cur)publish('song',{song:songMsg(SONGS[idx(cur)]),by:state.by||''})};
+$('tDown').onclick=()=>{trans=wrapT(trans-1);setMyKey(cur,trans);openSong(cur);if(liveSlug===cur)publish('song',{song:songMsg(SONGS[idx(cur)]),by:state.by||''})};
 $('fUp').onclick=()=>{fs=Math.min(40,fs+2);store.set('fs',fs);openSong(cur)};
 $('fDown').onclick=()=>{fs=Math.max(14,fs-2);store.set('fs',fs);openSong(cur)};
 $('nota').onclick=()=>{intl=!intl;store.set('intl',intl);openSong(cur)};
@@ -383,14 +387,14 @@ async function save(next,dest){
 }
 /* backup */
 $('exp').onclick=()=>{
-  const blob=new Blob([JSON.stringify(SONGS,null,1)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify(SONGS.map(s=>({...s,t:keyOf(s)||undefined})),null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='spiewnik-wigilia.json';document.body.appendChild(a);a.click();a.remove();
 };
 $('imp').onclick=()=>$('impFile').click();
 $('impFile').onchange=async()=>{
   const f=$('impFile').files[0];if(!f)return;
   try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr)||!arr.every(s=>s&&s.slug&&s.title&&typeof s.text==='string'))throw 0;
-    ask(`Zastąpić śpiewnik ${arr.length} kolędami z pliku „${f.name}”?`,()=>{SONGS=arr;store.set('songs-local',{songs:arr});dropSung(s=>SONGS.some(x=>x.slug===s));banner(localNote);renderList();refreshWheel();publishState()},'Zastąp')}
+    ask(`Zastąpić śpiewnik ${arr.length} kolędami z pliku „${f.name}”?`,()=>{myKeys={};store.set('keys',myKeys);SONGS=arr;store.set('songs-local',{songs:arr});dropSung(s=>SONGS.some(x=>x.slug===s));banner(localNote);renderList();refreshWheel();publishState()},'Zastąp')}
   catch(e){banner('Tego pliku nie da się wczytać – to nie jest eksport śpiewnika.')}
   $('impFile').value='';
 };
@@ -402,7 +406,7 @@ wheel.empty='Dodaj kolędy w śpiewniku';
 const poolSongs=()=>{const p=$('noRepeat').checked?SONGS.filter(s=>!isSung(s.slug)):SONGS.slice();return p.length?p:SONGS.slice()};
 const poolMsg=list=>list.map(s=>({n:SONGS.indexOf(s)+1,title:s.title}));
 const sungMsg=()=>sung.filter(x=>idx(x.slug)>=0).map(x=>({title:SONGS[idx(x.slug)].title,by:x.by||''}));
-const songMsg=s=>({n:SONGS.indexOf(s)+1,slug:s.slug,title:s.title,key:s.key,note:s.note||'',text:s.text,url:s.url||''});
+const songMsg=s=>({n:SONGS.indexOf(s)+1,slug:s.slug,title:s.title,key:s.key,note:s.note||'',text:s.text,url:s.url||'',t:keyOf(s)});
 function refreshWheel(){if(!wheel.spinning)wheel.setPool(poolMsg(poolSongs()))}
 function updateInfo(){
   const left=SONGS.filter(s=>!isSung(s.slug)).length;

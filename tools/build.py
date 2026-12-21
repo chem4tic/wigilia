@@ -14,6 +14,7 @@ directive lines, then the lyrics with chords:
     {slug: cicha-noc}
     {source: wywrota}        optional: shows a link to spiewnik.wywrota.pl
     {note: ...}              optional: note shown under the title
+    {transpose: 2}           optional: host's preferred key, in semitones from {key}
     {url: https://...}       optional: page with the text; a song with no lyrics
                              shows a big button to it (placeholder)
 
@@ -26,7 +27,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-META = re.compile(r'^\{(title|key|slug|note|source|url):\s*(.*)\}$')
+META = re.compile(r'^\{(title|key|slug|note|source|url|transpose):\s*(.*)\}$')
 
 
 def read_song(path):
@@ -48,6 +49,7 @@ def read_song(path):
         'text': '\n'.join(body).strip(),
         'src': meta.get('source') == 'wywrota',
         'url': meta.get('url', ''),
+        't': int(meta.get('transpose', 0) or 0),
     }
 
 
