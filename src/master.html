@@ -399,7 +399,7 @@ $('impFile').onchange=async()=>{
   catch(e){banner('Tego pliku nie da się wczytać – to nie jest eksport śpiewnika.')}
   $('impFile').value='';
 };
-$('restore').onclick=()=>ask('Wrócić do oryginalnych 25 kolęd? Twoje zmiany w śpiewniku znikną z tego urządzenia.',()=>{store.del('songs-local');SONGS=EMBED;dropSung(s=>SONGS.some(x=>x.slug===s));banner('');renderList();refreshWheel();publishState()},'Przywróć');
+$('restore').onclick=()=>ask(`Wrócić do oryginalnego śpiewnika (${EMBED.length} kolęd)? Twoje zmiany w śpiewniku znikną z tego urządzenia.`,()=>{store.del('songs-local');SONGS=EMBED;dropSung(s=>SONGS.some(x=>x.slug===s));banner('');renderList();refreshWheel();publishState()},'Przywróć');
 
 /* ---------- wheel ---------- */
 const wheel=W.makeWheel($('wheel'),$('pin'),$('wheelBox'));
